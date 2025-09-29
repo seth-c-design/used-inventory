@@ -1,0 +1,1148 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Sales Guide - Interactive Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Base styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0f;
+            color: #e2e8f0; /* slate-200 */
+        }
+
+        /* --- Animations --- */
+        .scroll-animate {
+            opacity: 0;
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            transform: translateY(40px);
+        }
+        .scroll-animate.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Modal (Lightbox) --- */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal.is-visible { opacity: 1; visibility: visible; }
+        .modal-content {
+            position: relative; background-color: #111118;
+            border: 1px solid #334155; /* slate-700 */
+            padding: 2.5rem;
+            border-radius: 1rem; width: 90%; max-width: 48rem; /* lg */
+            height: 90%; max-height: 60rem;
+            display: flex; flex-direction: column; transform: scale(0.95);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+        .modal.is-visible .modal-content { transform: scale(1); }
+        .modal-close {
+            position: absolute; top: 1rem; right: 1rem;
+            font-size: 1.5rem; color: #94a3b8; /* slate-400 */
+            cursor: pointer; line-height: 1;
+            transition: color 0.2s ease;
+        }
+        .modal-close:hover { color: #fff; }
+
+        /* Custom Scrollbar for Modal */
+        .modal-content::-webkit-scrollbar { width: 8px; }
+        .modal-content::-webkit-scrollbar-track { background: #1e293b; } /* slate-800 */
+        .modal-content::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; } /* slate-600 */
+        .modal-content::-webkit-scrollbar-thumb:hover { background: #64748b; } /* slate-500 */
+        
+        /* Custom Table Style in Modal */
+        .focus-sheet-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .focus-sheet-table th, .focus-sheet-table td {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #334155; /* slate-700 */
+        }
+        .focus-sheet-table th { font-weight: 600; color: #cbd5e1; /* slate-300 */ }
+        .focus-sheet-table td { color: #94a3b8; /* slate-400 */ }
+        .focus-sheet-table tr:last-child td { border-bottom: none; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-300">
+
+    <!-- Header Navigation -->
+    <header class="bg-slate-900/70 backdrop-blur-lg sticky top-0 z-50 border-b border-slate-800">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-white">Strategic Sales Guide</h1>
+            <div class="hidden md:flex space-x-8 text-sm font-medium">
+                <a href="#overview" class="hover:text-white transition-colors">Overview</a>
+                <a href="#inventory" class="hover:text-white transition-colors">Inventory Tool</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        
+        <!-- Part 1: Strategic Overview -->
+        <section id="overview" class="container mx-auto px-6 py-20 md:py-28">
+            <div class="max-w-4xl mx-auto">
+                <div class="scroll-animate">
+                    <h2 class="text-4xl md:text-5xl font-extrabold text-white mb-6">Executive Summary & Strategic Overview</h2>
+                    <p class="text-lg text-slate-400 mb-8">This tool is designed as a proactive, intelligence-driven sales resource, moving beyond a static inventory list to empower the sales team with strategic insights. The objective is to facilitate a shift from a reactive sales approach to a consultative, proactive model.</p>
+                </div>
+
+                <div class="space-y-12">
+                    <div class="scroll-animate">
+                        <h3 class="text-2xl font-bold text-white mb-3">High-Level Inventory Profile</h3>
+                        <p class="text-slate-400 mb-4">Analysis of the current sales-ready inventory reveals a highly diverse and strategically robust portfolio. This diversity is a significant market advantage, allowing the dealership to cater to a wide spectrum of customer needs and budgets. The inventory can be classified into several key strategic segments:</p>
+                        <ul class="list-disc list-inside space-y-3 text-slate-400 pl-4">
+                            <li><strong class="text-slate-300">Modern Family Haulers:</strong> The dominant and most commercially significant category in the current market.</li>
+                            <li><strong class="text-slate-300">Electrified Future:</strong> A well-curated selection of Hybrids, PHEVs, and EVs addressing growing consumer demand.</li>
+                            <li><strong class="text-slate-300">Value & Reliability Champions:</strong> Dependable, budget-friendly sedans and crossovers that are perennial favorites.</li>
+                            <li><strong class="text-slate-300">Niche & Lifestyle Vehicles:</strong> Unique vehicles catering to specific enthusiast and lifestyle-oriented buyers.</li>
+                        </ul>
+                    </div>
+                    <div class="scroll-animate">
+                        <h3 class="text-2xl font-bold text-white mb-3">Strategic Imperative</h3>
+                        <p class="text-slate-400">In a highly competitive automotive market, superior product knowledge is the ultimate differentiator. Mastering the information within this tool will equip the sales team to navigate any inquiry with authority and insight, building the credibility necessary to close more sales effectively.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 2: Interactive Inventory Tool -->
+        <section id="inventory" class="py-20 md:py-28 bg-slate-950/50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12 scroll-animate">
+                    <h2 class="text-4xl md:text-5xl font-extrabold text-white">Master Inventory Tool</h2>
+                    <p class="text-lg text-slate-400 mt-4 max-w-3xl mx-auto">Instantly search and filter the entire sales-ready inventory. Click on any vehicle to access its detailed Sales Focus Sheet.</p>
+                </div>
+                
+                <!-- Search and Filter Controls -->
+                <div class="mb-8 max-w-lg mx-auto scroll-animate">
+                    <input type="text" id="searchInput" placeholder="Search by make, model, or keyword..." class="w-full px-4 py-3 bg-slate-800 text-white border border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-shadow">
+                </div>
+
+                <!-- Vehicle Grid -->
+                <div id="vehicle-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <!-- Vehicle cards will be injected here by JavaScript -->
+                </div>
+                <div id="no-results" class="text-center text-slate-400 py-12 hidden">
+                    <h3 class="text-xl font-semibold">No vehicles found.</h3>
+                    <p>Try adjusting your search terms.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal for Vehicle Details -->
+    <div id="vehicle-modal" class="modal">
+        <div id="modal-content" class="modal-content">
+            <span id="modal-close" class="modal-close">&times;</span>
+            <!-- Vehicle details will be injected here -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="container mx-auto px-6 py-12 text-center text-slate-500 text-sm">
+        <p>Internal Sales Resource. © 2025. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- DATA SOURCE ---
+            // This is the structured data extracted from the provided PDF and HTML file.
+            const vehicles = [
+                {
+                    name: "2026 Hyundai Palisade Calligraphy",
+                    snapshot: { stock: "KCP434", miles: "30", color: "Robust Emerald Pearl", vin: "KM8RMES23TU021683" },
+                    valueProp: "This brand-new model offers a true near-luxury experience, combining a sophisticated and upscale interior, a comprehensive suite of cutting-edge technology, and three-row family practicality that directly competes with premium brands at a more accessible price point.",
+                    customerProfile: "The 'no-compromise' family (30s-50s) with 2-3 children who are actively cross-shopping premium brands like Acura, Lexus, and Genesis. They prioritize comfort, advanced safety, and the latest technology for daily commutes and family road trips but remain value-conscious.",
+                    sellingPoints: [
+                        { point: "Top-Tier Luxury Interior: This Calligraphy trim features quilted Nappa leather, a microsuede headliner, and convincing faux-wood trim.", benefit: "This cabin is designed to be a sanctuary from a busy day. The materials and craftsmanship are on par with luxury brands costing $15,000 more, ensuring you feel relaxed and comfortable on every drive." },
+                        { point: "Next-Generation Technology: The dashboard is dominated by twin 12.3-inch screens for the driver display and infotainment, with standard wireless Apple CarPlay and Android Auto.", benefit: "The massive, curved display provides a stunning, high-tech experience. All your navigation and media are seamlessly integrated and easy to see, which minimizes distractions and keeps you connected effortlessly." },
+                        { point: "Refined & Quiet Ride: The new generation platform is engineered for an isolating and comfortable ride, shielding occupants from road and wind noise.", benefit: "You'll immediately notice how exceptionally quiet and smooth the ride is. It's perfect for long family trips, allowing for easy conversation and ensuring everyone arrives feeling refreshed." },
+                        { point: "Comprehensive Safety & Convenience: Features include a Head-Up Display, a full suite of driver aids, power-folding second and third rows, and heated/ventilated seats in the first two rows.", benefit: "This vehicle is packed with features that make family life easier and safer, from the convenience of folding the seats with a button to the confidence of knowing you have the most advanced safety systems watching out for you." }
+                    ],
+                    starters: [
+                        "Many of our clients who look at luxury SUVs are amazed to find this level of craftsmanship and technology in a Hyundai. Have you considered what you get for your money here versus the premium brands?",
+                        "For your family, what's more important on a long road trip: entertainment features for the kids or genuine comfort and quiet for the adults?",
+                        "Are you looking for a vehicle that doesn't just meet your family's needs, but also provides a truly premium and enjoyable driving experience for you?"
+                    ]
+                },
+                {
+                    name: "2018 GMC Terrain SLT",
+                    snapshot: { stock: "KC42A", miles: "63,767", color: "Graphite Gray Metallic", vin: "3GKALPEX9JL170036" },
+                    valueProp: "A premium compact SUV that offers a quiet, comfortable, and well-appointed cabin, distinctive styling, and a host of user-friendly technology, making it an excellent choice for those who value refinement in their daily driver.",
+                    customerProfile: "The professional individual, couple, or small family (30s-60s) who appreciates a higher level of comfort and features than found in mainstream competitors. They may be downsizing from a larger SUV and are not willing to give up premium amenities.",
+                    sellingPoints: [
+                        { point: "Professional Grade Interior: The SLT trim provides a premium experience with leather-appointed seating, heated front seats, and soft-touch materials throughout the cabin.", benefit: "The Terrain SLT is designed to feel a step above its competitors. You'll appreciate the attention to detail and high-quality materials every time you get in, making your daily commute feel more like a first-class experience." },
+                        { point: "Quiet & Composed Ride: GMC engineers prioritize a serene driving experience, utilizing sound-deadening materials to isolate the cabin from road and wind noise.", benefit: "One of the first things you'll notice is how remarkably quiet the interior is at highway speeds. This allows for easy conversation and reduces fatigue on longer journeys." },
+                        { point: "Distinctive, Bold Styling: The Terrain features a unique 'floating roof' design and a bold, truck-inspired grille that helps it stand out from the sea of look-alike crossovers.", benefit: "The Terrain has a strong, confident look that is unmistakably GMC. It's a vehicle that makes a statement without being overly flashy." },
+                        { point: "User-Friendly Technology: The GMC IntelliLink infotainment system is known for its intuitive interface, clear graphics, and standard Apple CarPlay/Android Auto compatibility.", benefit: "The infotainment system is incredibly easy to use. Connecting your phone is seamless, giving you instant access to your maps, music, and contacts on the large, clear touchscreen." }
+                    ],
+                    starters: [
+                        "Are you looking for an SUV that provides a truly quiet and comfortable ride, especially on the highway?",
+                        "Many people feel that most compact SUVs look the same. Do you prefer a vehicle with more distinctive and bold styling?",
+                        "How important are premium features, like leather and heated seats, in your next vehicle?"
+                    ]
+                },
+                {
+                    name: "2018 Volkswagen Tiguan SEL",
+                    snapshot: { stock: "KCD435", miles: "43,654", color: "Pure White", vin: "3VV3B7AX0JM081450" },
+                    valueProp: "This vehicle blends practical family utility, including an available third-row seat, with the refined driving dynamics and premium feel characteristic of German engineering, offering a more sophisticated experience than many of its mainstream rivals.",
+                    customerProfile: "The practical, tech-savvy family (30s-40s) with young children. They need the flexibility of an occasional-use third row for carpools or visiting family but prefer the nimbleness and efficiency of a compact SUV for daily urban driving.",
+                    sellingPoints: [
+                        { point: "Flexible Third-Row Seating: This generation Tiguan is longer than its predecessor, specifically to accommodate an available third row, a rarity in this class.", benefit: "This is one of the only SUVs in its class that offers a third row. It's perfect for those times you need to bring a couple of extra friends home from soccer practice, giving you the flexibility of a larger SUV in a more manageable size." },
+                        { point: "Refined Driving Experience: Built on VW's MQB platform, the Tiguan offers a solid, composed, and quiet ride that feels more expensive than it is.", benefit: "The moment you drive it, you'll feel that solid, planted German engineering. It's incredibly smooth and stable on the highway, which inspires confidence in all weather conditions." },
+                        { point: "Premium SEL Features: The SEL trim includes desirable features like an 8-inch touchscreen with navigation, a panoramic sunroof, and adaptive cruise control.", benefit: "The SEL trim gives you the high-end features you'd expect in a luxury vehicle, like the huge panoramic sunroof that makes the cabin feel open and airy, and adaptive cruise control that takes the stress out of highway driving." },
+                        { point: "Efficient Turbocharged Power: The standard 2.0L turbocharged engine provides 221 lb-ft of torque, delivering responsive acceleration for city driving while maintaining good fuel economy.", benefit: "The turbocharged engine gives you quick, responsive power right when you need it for merging or passing, but it's also very efficient, achieving up to 27 MPG on the highway." }
+                    ],
+                    starters: [
+                        "Have you ever found yourself wishing you had a couple of extra seats for a short trip, but don't want to drive a huge three-row SUV every day?",
+                        "Are you looking for a family vehicle that still feels engaging and enjoyable to drive, rather than just purely functional?",
+                        "How important is having the latest technology, like a large touchscreen with navigation and advanced safety features, in your next SUV?"
+                    ]
+                },
+                {
+                    name: "2021 Chevrolet Blazer Premier",
+                    snapshot: { stock: "KC451A", miles: "100,763", color: "Black", vin: "3GNKBLRS4MS511743" },
+                    valueProp: "Offers a compelling combination of aggressive, Camaro-inspired styling and a comfortable, feature-rich crossover experience. The Premier trim, with its standard V6 engine, delivers strong performance to match its sporty looks.",
+                    customerProfile: "The style-conscious individual or couple (30s-50s), possibly with older children, who want the practicality of an SUV but desire a vehicle with a sporty and aggressive design. They are looking for a daily driver that is both fun and functional.",
+                    sellingPoints: [
+                        { point: "Head-Turning, Sporty Design: The Blazer's design is heavily influenced by the Chevrolet Camaro, with sharp lines, a bold grille, and a muscular stance.", benefit: "This is the SUV for someone who doesn't want to blend in. Its aggressive, sports-car-inspired design makes it one of the most stylish and distinctive crossovers on the road." },
+                        { point: "Powerful V6 Performance: The Premier trim comes standard with the 3.6L V6 engine, producing 308 horsepower for brisk acceleration and a 4,500-pound towing capacity.", benefit: "The standard V6 engine in this Premier model gives you the power to back up the sporty looks. You'll have effortless acceleration for highway merging and the capability to tow a small boat or trailer for weekend getaways." },
+                        { point: "Premium and Tech-Forward Interior: The Premier features perforated leather-appointed seating, an 8-inch touchscreen with Apple CarPlay/Android Auto, and a premium Bose audio system.", benefit: "The interior combines sporty design cues with premium comfort. You get high-end features like the Bose sound system and a very intuitive touchscreen, making every drive more enjoyable." },
+                        { point: "Comfortable and Composed Handling: Despite its sporty appearance, the Blazer provides a smooth and quiet ride with responsive steering, making it a pleasant vehicle for both commuting and long trips.", benefit: "While it looks like a sports car, it rides with the comfort of a premium SUV. It's the perfect balance of fun-to-drive handling and a smooth, quiet ride for everyday use." }
+                    ],
+                    starters: [
+                        "Are you looking for an SUV that has a bit more personality and style than the typical family crossover?",
+                        "How important is having strong acceleration and performance in your daily driver?",
+                        "Do you appreciate a vehicle that combines a bold, sporty exterior with a comfortable and luxurious interior?"
+                    ]
+                },
+                {
+                    name: "2020 Nissan Rogue SV",
+                    snapshot: { stock: "P340B", miles: "100,763", color: "Black", vin: "Not Available" },
+                    valueProp: "A proven and reliable compact SUV that offers a comfortable ride, a spacious and versatile interior, and a strong suite of standard safety features, making it an excellent value for a budget-conscious family or high-mileage commuter.",
+                    customerProfile: "The pragmatic and value-driven buyer, such as a young family, a commuter, or anyone on a strict budget. Their primary concerns are reliability, safety, interior space, and low overall cost of ownership.",
+                    sellingPoints: [
+                        { point: "Spacious & Versatile Interior: The Rogue is known for its generous cargo capacity (up to 70 cubic feet) and the innovative Divide-N-Hide cargo system.", benefit: "The Rogue offers one of the most flexible and spacious cargo areas in its class. Whether you're hauling groceries or packing for a family vacation, you'll have more than enough room for everything." },
+                        { point: "Comfort-Focused Ride: The suspension is tuned for a smooth, comfortable ride that absorbs bumps and road imperfections well.", benefit: "This is an incredibly comfortable vehicle for daily commuting or long trips. It's designed to provide a smooth, relaxing ride, which you'll appreciate after a long day." },
+                        { point: "Comprehensive Safety Features: The SV trim includes Nissan's Safety Shield 360, with features like automatic emergency braking, blind-spot warning, and rear cross-traffic alert.", benefit: "Nissan prioritizes safety, and this Rogue comes equipped with a full suite of advanced safety features that act as an extra set of eyes, giving you more confidence on the road." },
+                        { point: "Excellent Value Proposition: As a high-mileage vehicle, this Rogue offers the space, comfort, and features of a newer model at a significantly lower price point, backed by a reputation for reliability.", benefit: "This vehicle represents a fantastic value. You're getting a safe, spacious, and comfortable SUV that's known for its reliability, all at a price that is very budget-friendly." }
+                    ],
+                    starters: [
+                        "Are you looking for a vehicle that offers the maximum amount of space and comfort for your budget?",
+                        "How important is having advanced safety features, like blind-spot monitoring, in your next vehicle?",
+                        "For your daily driving, what do you value more: sporty handling or a smooth, comfortable ride?"
+                    ]
+                },
+                {
+                    name: "2016 Ford Escape SE",
+                    snapshot: { stock: "KC868", miles: "113,306", color: "White Platinum Metallic Tri-Coat", vin: "1FMCU9G93GUA44261" },
+                    valueProp: "A compact crossover that stands out with its agile, car-like handling, a high-quality cabin, and the introduction of the user-friendly SYNC 3 infotainment system, offering a more engaging driving experience than many of its rivals.",
+                    customerProfile: "The value-driven buyer who doesn't want to sacrifice driving enjoyment for practicality. This could be a young professional, a couple, or a small family who appreciates a responsive and fun-to-drive vehicle for their daily needs.",
+                    sellingPoints: [
+                        { point: "Athletic Driving Dynamics: Based on the Ford Focus platform, the Escape is known for its sharp steering and agile handling.", benefit: "Unlike many crossovers that can feel heavy and disconnected, the Escape drives more like a sporty car. It's genuinely fun and engaging to drive, which makes even a daily commute more enjoyable." },
+                        { point: "Upgraded SYNC 3 Infotainment: 2016 marked the debut of the much-improved SYNC 3 system, which is faster and more intuitive than the previous MyFord Touch.", benefit: "This model features the upgraded SYNC 3 system, which is incredibly user-friendly. It's as responsive as a smartphone, with simple menus that make it easy to control your music and calls." },
+                        { point: "Premium Interior Feel: The Escape's cabin is noted for its quality materials and modern design, giving it an upscale feel for its class.", benefit: "The interior of the Escape has a premium look and feel that you wouldn't expect in this segment. The materials are high-quality, and the design is both stylish and functional." },
+                        { point: "Versatile Cargo Space: With 60/40 split-folding rear seats, the Escape offers flexible cargo solutions for hauling larger items.", benefit: "You get the fun-to-drive nature of a car with the practicality of an SUV. The rear seats fold down easily, giving you a large, flat cargo area for trips to the hardware store or packing for a weekend away." }
+                    ],
+                    starters: [
+                        "Do you find that most SUVs you've driven feel a bit boring? Are you looking for something that's more engaging and fun?",
+                        "How important is it to have an infotainment system that is simple, fast, and easy to use?",
+                        "Are you looking for a vehicle that balances the practicality you need with a driving experience you'll actually enjoy?"
+                    ]
+                },
+                {
+                    name: "2014 Chevrolet Equinox LT",
+                    snapshot: { stock: "RB332A", miles: "67,373", color: "Crystal Red Tintcoat", vin: "2GNALBEK7E6335165" },
+                    valueProp: "A reliable and exceptionally quiet compact SUV that prioritizes passenger comfort with a spacious, sliding second-row seat and a smooth highway ride, making it an ideal choice for families and commuters.",
+                    customerProfile: "The pragmatic buyer or family (30s-60s) whose top priorities are a comfortable and quiet ride, interior space, and safety. They value practical features over sporty performance and are looking for a dependable vehicle for daily use and family trips.",
+                    sellingPoints: [
+                        { point: "Exceptionally Quiet Cabin: The Equinox is widely praised for its quiet interior, thanks to extensive sound-deadening materials and an acoustic laminated windshield.", benefit: "One of the standout features of the Equinox is its incredibly quiet ride. At highway speeds, it's as quiet as many luxury vehicles, which makes for a much more relaxing and premium-feeling experience." },
+                        { point: "Spacious & Flexible Rear Seating: The Multi-Flex sliding rear seat can move fore and aft nearly eight inches, allowing for a choice between maximum rear legroom or expanded cargo space.", benefit: "This sliding back seat is a game-changer. You can give your rear passengers limousine-like legroom, or slide it forward to easily fit larger items in the cargo area. It's a level of flexibility you won't find in most competitors." },
+                        { point: "Comfortable Highway Ride: The suspension is tuned to absorb bumps and provide a smooth, stable ride, making it an excellent long-distance cruiser.", benefit: "This SUV is built for comfort on the highway. It feels smooth and composed, which means you and your family will arrive at your destination feeling less fatigued." },
+                        { point: "Proven Reliability: The 2.4L Ecotec engine and 6-speed automatic transmission are a well-regarded powertrain known for durability.", benefit: "With its proven engine and transmission, this Equinox offers the peace of mind that comes with a reliable and easy-to-maintain vehicle." }
+                    ],
+                    starters: [
+                        "When you're driving on the highway, how much do you notice road and wind noise? Are you looking for a quieter experience?",
+                        "Do you often find yourself choosing between carrying passengers comfortably or having enough cargo space? This vehicle offers a unique solution.",
+                        "What's more important in your daily driving: a sporty, firm ride or a smooth, comfortable, and relaxing one?"
+                    ]
+                },
+                {
+                    name: "2022 Hyundai Palisade SEL",
+                    snapshot: { stock: "KC852", miles: "54,300", color: "Typhoon Silver", vin: "KM8R4DHEXNU470390" },
+                    valueProp: "Offers a significant portion of the top-tier Calligraphy's luxury and technology, including available 8-passenger seating and premium convenience features, making it the smartest buy in the Palisade lineup for value-conscious families.",
+                    customerProfile: "The savvy family buyer (30s-40s) who has done their research. They want a three-row SUV that feels premium and is packed with modern technology but are focused on getting the best possible value for their money.",
+                    sellingPoints: [
+                        { point: "The Smart-Buy Trim: The SEL offers the best blend of features and price, including heated front seats, a power driver's seat, and the option for second-row captain's chairs or an 8-passenger bench.", benefit: "The SEL is the sweet spot of the Palisade lineup. You get the most desirable comfort and convenience features that families want, without paying the premium for the absolute top-of-the-line model." },
+                        { point: "Smooth V6 Power: The standard 291-hp 3.8L V6 engine provides smooth and confident acceleration, paired with a refined 8-speed automatic transmission.", benefit: "You'll have plenty of power for confident highway merging, even with a full car. The V6 is known for being incredibly smooth and quiet, adding to the overall premium feel." },
+                        { point: "Standard Advanced Safety: Comes equipped with a host of Hyundai SmartSense features, including Forward Collision-Avoidance Assist, Blind-Spot Collision-Avoidance Assist, and Lane Keeping Assist.", benefit: "Hyundai makes safety a priority, not an expensive option. This vehicle comes standard with an entire suite of advanced safety technologies to help protect your most precious cargo." },
+                        { point: "Upscale and Spacious Cabin: The interior design and materials feel a class above, and there is ample space for adults in the first and second rows, with a usable third row for kids.", benefit: "This is a vehicle your whole family will be comfortable in. The cabin is spacious and has a high-quality feel, making every trip, whether short or long, a pleasant experience." }
+                    ],
+                    starters: [
+                        "Are you looking for a three-row SUV that gives you that premium, luxury feel without the luxury price tag?",
+                        "Many families are looking for the perfect balance of features and value. Is that a priority for you?",
+                        "When it comes to safety, do you believe the most important features should come standard?"
+                    ]
+                },
+                {
+                    name: "2022 Mitsubishi Outlander SEL",
+                    snapshot: { stock: "KCD432", miles: "19,215", color: "Cosmic Blue Metallic", vin: "JA4J3VA84NZ071776" },
+                    valueProp: "A boldly styled compact SUV that uniquely offers standard three-row seating, a well-equipped and modern interior, and the confidence of a long powertrain warranty, representing a strong value for families needing extra flexibility.",
+                    customerProfile: "The value-focused young family (20s-30s) who needs the occasional flexibility of a seventh seat for carpooling but wants the fuel economy and price point of a compact SUV. They are attracted to modern styling and a feature-rich vehicle.",
+                    sellingPoints: [
+                        { point: "Standard 7-Passenger Seating: The Outlander is one of the only vehicles in its class to offer a standard third row of seats.", benefit: "This gives you the flexibility to carry extra passengers whenever you need to—like for kids' sports or family outings—without having to own and operate a large, less efficient SUV every day." },
+                        { point: "Striking, Modern Design: The 2022 redesign brought a bold, futuristic exterior design with a distinctive front end and sharp body lines.", benefit: "The Outlander has a very confident and modern design that really stands out. It's a vehicle that looks much more expensive than it is." },
+                        { point: "Premium SEL Interior: The SEL trim includes upscale features like leather-appointed seats, heated front and rear seats, a heated steering wheel, and a power panoramic sunroof.", benefit: "This SEL model is packed with luxury features. You and your passengers will be comfortable in any weather with heated seats for both the front and back rows, and the panoramic sunroof makes the whole cabin feel bright and spacious." },
+                        { point: "Low Mileage & Warranty: With only 19,215 miles, this vehicle is barely used and benefits from Mitsubishi's excellent powertrain warranty.", benefit: "You're getting a vehicle with very low mileage that offers years of worry-free driving, backed by one of the best warranties in the industry for added peace of mind." }
+                    ],
+                    starters: [
+                        "How often do you find yourself needing just one or two extra seats for short trips? This could be the perfect solution.",
+                        "Are you looking for a vehicle that comes loaded with features like leather and a panoramic sunroof, but still represents a great value?",
+                        "Do you prefer a vehicle with a bold, modern design that stands out from the crowd?"
+                    ]
+                },
+                {
+                    name: "2021 Kia Soul S",
+                    snapshot: { stock: "KC894A", miles: "22,020", color: "Mars Orange", vin: "KNDJ23AU9M7771250" },
+                    valueProp: "An iconic and practical vehicle that combines the interior space of a small SUV with the efficiency of a compact car, all wrapped in a uniquely stylish package. The S trim adds key safety and convenience features.",
+                    customerProfile: "The expressive individual, from a student to an active retiree, who values practicality, style, and technology. They need a versatile vehicle for city driving and weekend trips that reflects their personality.",
+                    sellingPoints: [
+                        { point: "Unmatched Practicality: The Soul's boxy shape creates a surprisingly cavernous interior with huge cargo capacity and ample headroom for all passengers.", benefit: "Don't let the compact size fool you; the Soul has an incredible amount of usable space inside. It's perfect for hauling anything from groceries to camping gear, and tall passengers will be very comfortable." },
+                        { point: "Standout Style: The Soul's iconic design and the vibrant Mars Orange color ensure it will never be lost in a parking lot.", benefit: "The Soul is all about expressing your personality. It's a fun, stylish vehicle that's the complete opposite of a boring, generic car." },
+                        { point: "Efficient and Reliable Powertrain: The 2.0L 4-cylinder engine paired with an Intelligent Variable Transmission (IVT) provides a great blend of responsive power and excellent fuel economy.", benefit: "You get a vehicle that's peppy and fun to drive around town, but it's also incredibly efficient, which will save you money at the gas pump every week." },
+                        { point: "Desirable S Trim Features: The S trim adds important upgrades like Forward Collision-Avoidance Assist, Blind-Spot Collision Warning, and premium cloth seats.", benefit: "This S model includes key advanced safety features that give you extra confidence, along with upgraded interior materials that make it even more comfortable for your daily drive." }
+                    ],
+                    starters: [
+                        "Are you looking for a vehicle that's as practical and versatile as an SUV but more efficient and fun to drive?",
+                        "Do you want a car that has a unique style and personality, not something that looks like everything else on the road?",
+                        "How important is having a large, flexible cargo area for your lifestyle?"
+                    ]
+                },
+                {
+                    name: "2019 Toyota 4Runner SR5",
+                    snapshot: { stock: "KCD433", miles: "82,546", color: "Midnight Black Metallic", vin: "JTEBU5JR2K5692383" },
+                    valueProp: "A legendary, body-on-frame SUV that offers uncompromising off-road capability, bulletproof reliability, and class-leading resale value. It is the authentic choice for true adventure-seekers.",
+                    customerProfile: "The outdoor enthusiast, adventurer, or family (30s-50s) who values ruggedness and long-term durability above all else. They need a vehicle that can confidently handle trails, snow, and rough terrain while still serving as a practical daily driver.",
+                    sellingPoints: [
+                        { point: "Legendary Off-Road Prowess: With its body-on-frame construction and robust 4WD system, the 4Runner is one of the most capable stock SUVs available.", benefit: "This is a true, go-anywhere SUV. Whether you're heading to a remote campsite, driving through deep snow, or exploring a trail, you can have absolute confidence that the 4Runner will get you there and back." },
+                        { point: "Bulletproof Reliability: The 4.0L V6 engine and 5-speed automatic transmission are a famously durable combination, known for lasting hundreds of thousands of miles with basic maintenance.", benefit: "The 4Runner's powertrain is legendary for its reliability. It's a vehicle you can count on for years and years of dependable service, no matter where your adventures take you." },
+                        { point: "Exceptional Resale Value: The 4Runner holds its value better than almost any other SUV on the market.", benefit: "Investing in a 4Runner is one of the smartest decisions you can make. Its incredible resale value means it's not just a purchase; it's an asset that will retain its worth for years to come." },
+                        { point: "Practical and Spacious Interior: The cabin is designed with durability and function in mind, with easy-to-use controls and a large, versatile cargo area perfect for hauling gear.", benefit: "The interior is straightforward and built to last. You have a huge cargo area for all your equipment, and the controls are simple and intuitive, even when you're wearing gloves." }
+                    ],
+                    starters: [
+                        "What kind of outdoor activities or adventures are you looking forward to that require a truly capable vehicle?",
+                        "How important is it for you to own a vehicle with a proven, decades-long reputation for reliability and durability?",
+                        "Are you familiar with how well the 4Runner holds its value compared to other SUVs?"
+                    ]
+                },
+                {
+                    name: "2019 Toyota RAV4 Hybrid XLE",
+                    snapshot: { stock: "KCD430", miles: "77,661", color: "Magnetic Gray Metallic", vin: "2T3RWRFV6KW019132" },
+                    valueProp: "The benchmark for compact hybrid SUVs, offering an exceptional blend of fuel efficiency, standard all-wheel drive, Toyota's renowned reliability, and a practical, well-equipped interior.",
+                    customerProfile: "The pragmatic and eco-conscious buyer (of any age) who prioritizes low running costs, safety, and all-weather capability. They are looking for a smart, long-term investment that is both practical for daily life and efficient.",
+                    sellingPoints: [
+                        { point: "Class-Leading Fuel Economy: The Toyota Hybrid System delivers an EPA-estimated 40 MPG combined, a remarkable figure for an all-wheel-drive SUV.", benefit: "This is one of the most fuel-efficient all-wheel-drive vehicles you can buy. You'll enjoy significant savings at the gas pump while still having the capability and space of an SUV." },
+                        { point: "Standard Electronic On-Demand AWD: The hybrid model comes standard with an intelligent AWD system that uses a dedicated electric motor to power the rear wheels when needed.", benefit: "You get the confidence and safety of all-wheel drive for bad weather, but because it's an electronic system, it's more efficient than traditional mechanical AWD systems." },
+                        { point: "Toyota Safety Sense 2.0: The XLE trim comes standard with a full suite of advanced safety features, including Pre-Collision System with Pedestrian Detection, Lane Departure Alert, and Full-Speed Range Dynamic Radar Cruise Control.", benefit: "Toyota includes its most advanced safety features as standard. This system is always working to help keep you safe, from helping you stay in your lane to automatically braking in an emergency." },
+                        { point: "Renowned Toyota Reliability: The RAV4 Hybrid builds on Toyota's legacy of producing some of the most dependable and long-lasting vehicles on the road.", benefit: "You are buying more than just an efficient SUV; you're buying Toyota's reputation for quality and reliability, which means years of low-maintenance, worry-free ownership." }
+                    ],
+                    starters: [
+                        "Are you tired of fluctuating gas prices? How much would you save each month if you could get 40 miles per gallon?",
+                        "Is having the security of all-wheel drive for rain or snow important to you?",
+                        "When you think about long-term ownership, are reliability and low maintenance costs at the top of your list?"
+                    ]
+                },
+                {
+                    name: "2018 Honda CR-V EX",
+                    snapshot: { stock: "KCD431", miles: "77,476", color: "Crystal Black Pearl", vin: "5J6RW1H51JL012101" },
+                    valueProp: "A leader in the compact SUV class that excels in practicality, offering a cavernous and user-friendly interior, an efficient turbocharged engine, and Honda's sterling reputation for reliability and safety.",
+                    customerProfile: "The sensible and practical buyer or family (30s-60s) who needs a versatile, dependable, and safe vehicle. They value functionality, interior space, and long-term, low-cost ownership above all else.",
+                    sellingPoints: [
+                        { point: "Massive Interior & Cargo Space: The CR-V boasts one of the largest cargo holds in its class, with a low load floor and easy-fold rear seats.", benefit: "The CR-V is all about smart, usable space. You have an enormous cargo area that's incredibly easy to load, and rear-seat passengers have plenty of legroom to stretch out and be comfortable." },
+                        { point: "Efficient Turbocharged Engine: The EX trim features a 1.5L turbocharged engine that provides a great combination of peppy acceleration and excellent fuel economy.", benefit: "The turbo engine gives you the power you need when you need it, but it's also incredibly efficient. It's the perfect blend of performance and economy for a daily driver." },
+                        { point: "Honda Sensing® Safety Suite: The EX trim comes standard with Honda's full suite of advanced safety and driver-assistive technologies, including Collision Mitigation Braking and Adaptive Cruise Control.", benefit: "This CR-V is equipped with Honda Sensing, which is like having a co-pilot. It can help you brake in an emergency and takes the stress out of highway traffic by maintaining a set distance from the car ahead." },
+                        { point: "Top-Tier Reliability: The Honda CR-V is consistently ranked at the top of its class for reliability and long-term ownership value.", benefit: "When you buy a CR-V, you're investing in Honda's legendary reputation for quality and reliability. It's a vehicle you can trust to be dependable for many years to come." }
+                    ],
+                    starters: [
+                        "For your lifestyle, what's more important: having the most cargo space possible or having the sportiest handling?",
+                        "Are you looking for a vehicle that is known for being incredibly safe and reliable?",
+                        "How much do you value practical, user-friendly features that make your daily life easier?"
+                    ]
+                },
+                {
+                    name: "2021 GMC Yukon XL 1500 Denali",
+                    snapshot: { stock: "KC798A", miles: "83,822", color: "Onyx Black", vin: "1GKS2JKLXMR225273" },
+                    valueProp: "The pinnacle of full-size SUVs, the Yukon XL Denali offers an unparalleled combination of maximum passenger and cargo space, a powerful V8 engine, and a truly first-class luxury experience with exclusive styling and premium materials.",
+                    customerProfile: "The large, affluent family, executive, or business owner who requires maximum capacity and capability without compromising on luxury and comfort. They need a vehicle that can transport a large group in style, tow a significant trailer, and project an image of success.",
+                    sellingPoints: [
+                        { point: "Unmatched Space and Utility: The XL model provides cavernous space for up to eight passengers and a massive cargo area even with the third row in use.", benefit: "The Yukon XL is the ultimate solution for space. You can comfortably carry your entire family and all their luggage, sports equipment, or anything else you need, without ever feeling cramped." },
+                        { point: "Denali-Exclusive Luxury: The Denali trim features an exclusive interior with premium leather, real wood trim, a unique instrument panel, and heated/ventilated front seats.", benefit: "The Denali is the highest expression of GMC luxury. Every detail is crafted with premium materials to create a first-class environment for you and your passengers." },
+                        { point: "Commanding V8 Power: The standard 6.2L V8 engine delivers effortless power for towing and hauling, providing a confident and smooth driving experience.", benefit: "The powerful V8 engine means you'll never feel short on power, whether you're towing a boat to the lake or merging onto a busy highway with a full load of passengers." },
+                        { point: "Advanced Technology & Ride Comfort: This generation Yukon features an independent rear suspension and available Air Ride Adaptive Suspension, providing a remarkably smooth and controlled ride for such a large vehicle.", benefit: "Despite its size, this Yukon rides with incredible comfort and sophistication. The advanced suspension soaks up bumps and provides a smooth, quiet ride that rivals many luxury sedans." }
+                    ],
+                    starters: [
+                        "Are you looking for a vehicle that offers the absolute maximum amount of space for both passengers and cargo?",
+                        "Do you need the capability to tow a heavy trailer or boat without sacrificing a luxurious and comfortable ride?",
+                        "Is having a true first-class experience, with the highest levels of luxury and technology, a priority for you?"
+                    ]
+                },
+                {
+                    name: "2022 Kia Soul GT-Line",
+                    snapshot: { stock: "479A", miles: "24,237", color: "Snow White Pearl", vin: "KNDJ63AU1N7169111" },
+                    valueProp: "Combines the immense practicality of the Soul's design with a sporty, aggressive appearance package and an upgraded, tech-focused interior, appealing to the style-conscious buyer who still values function.",
+                    customerProfile: "The young, tech-savvy urban driver (20s-30s) who wants a vehicle with a distinct personality. They are drawn to the sporty aesthetics of the GT-Line and appreciate features like the large touchscreen and advanced connectivity.",
+                    sellingPoints: [
+                        { point: "Sporty GT-Line Aesthetics: The GT-Line package includes unique front and rear bumpers, side sills with red accents, and a flat-bottom steering wheel.", benefit: "The GT-Line gives the Soul a much more aggressive, sporty look. It takes the fun design of the standard model and adds a performance-inspired edge that really stands out." },
+                        { point: "Large 10.25-inch Touchscreen: For 2022, the GT-Line comes standard with a large 10.25-inch touchscreen with navigation and multi-device Bluetooth connectivity.", benefit: "The huge, high-resolution touchscreen is the centerpiece of the modern interior. It makes navigation easy to see and gives you a premium tech experience that's rare in this class." },
+                        { point: "Efficient & Peppy Performance: The standard 2.0L engine and IVT provide a responsive feel for city driving while delivering excellent fuel economy of up to 33 MPG highway.", benefit: "It's a car that's fun and zippy to drive around town, making it perfect for navigating traffic and tight parking spots, all while being very easy on your wallet at the gas pump." },
+                        { point: "SUV-Like Versatility: The Soul's unique shape provides a high seating position for great visibility and a massive, flexible cargo area.", benefit: "You get the high driving position and incredible cargo space of an SUV, but in a more compact, efficient, and stylish package." }
+                    ],
+                    starters: [
+                        "Do you like the practicality of the Soul but wish it had a sportier, more aggressive look?",
+                        "How important is it to have the latest technology, like a massive touchscreen with built-in navigation?",
+                        "Are you looking for a vehicle that's easy to park and maneuver in the city, but still has a ton of room inside?"
+                    ]
+                },
+                {
+                    name: "2021 Hyundai Santa Fe SEL",
+                    snapshot: { stock: "106A", miles: "73,002", color: "Twilight Black", vin: "5NMS24AJ9MH307657" },
+                    valueProp: "A freshly redesigned two-row SUV that offers a bold, upscale design, a premium and spacious interior, and a comprehensive suite of standard safety and technology features, representing an outstanding value in the midsize SUV segment.",
+                    customerProfile: "The modern family or professional couple (30s-50s) who wants a stylish, safe, and feature-rich SUV. They appreciate high-end design and technology but are focused on the practicality and value offered by a two-row vehicle.",
+                    sellingPoints: [
+                        { point: "Striking Redesigned Exterior: The 2021 model features a bold new grille and distinctive T-shaped LED daytime running lights.", benefit: "The 2021 redesign gave the Santa Fe a very premium and aggressive look. It's a design that looks like it belongs on a much more expensive luxury SUV." },
+                        { point: "High-Tech, Premium Cabin: The SEL trim features a modern interior with an 8-inch touchscreen, wireless Apple CarPlay/Android Auto, and heated front seats.", benefit: "The interior is clean, modern, and packed with the technology you use every day, like wireless phone connectivity that eliminates cable clutter. It's a very comfortable and convenient place to be." },
+                        { point: "Comprehensive Hyundai SmartSense: The SEL comes standard with an extensive list of safety features, including Blind-Spot Collision-Avoidance Assist and Rear Cross-Traffic Collision-Avoidance Assist.", benefit: "Hyundai's commitment to safety is clear. This Santa Fe is equipped with advanced systems that can actively help you avoid an accident, providing an extra layer of protection for you and your family." },
+                        { point: "Smooth and Comfortable Ride: The Santa Fe is tuned for a quiet and comfortable ride, making it a relaxing vehicle for both daily commutes and longer journeys.", benefit: "The ride quality is exceptional. It's smooth and quiet, which really reduces driving fatigue and makes for a more pleasant experience on any trip." }
+                    ],
+                    starters: [
+                        "Are you looking for an SUV with a really bold and upscale design that stands out?",
+                        "When it comes to technology, is having a simple, wireless connection for your phone a must-have feature for you?",
+                        "Do you believe that the most important safety features should be standard, not part of an expensive options package?"
+                    ]
+                },
+                {
+                    name: "2013 Toyota Camry XLE",
+                    snapshot: { stock: "842A", miles: "81,250", color: "Attitude Black Metallic", vin: "4T1BK1FK1DU532689" },
+                    valueProp: "The benchmark for midsize sedan reliability, the Camry XLE offers a near-luxury experience with a supremely comfortable and quiet ride, a spacious cabin, and the unparalleled peace of mind that comes with Toyota's reputation for longevity.",
+                    customerProfile: "The pragmatic and sensible buyer (of any age) whose top priorities are reliability, comfort, and low cost of ownership. They are looking for a safe, dependable, and comfortable car that will provide years of trouble-free service.",
+                    sellingPoints: [
+                        { point: "Legendary Reliability: The Toyota Camry is synonymous with reliability and durability, consistently ranking as one of the most dependable vehicles on the road.", benefit: "The number one reason people buy a Camry is for its legendary reliability. It's a car you can count on to start every morning and provide years of low-cost, worry-free ownership." },
+                        { point: "XLE Luxury and Comfort: The top-tier XLE trim includes features like dual-zone automatic climate control, an eight-way power driver's seat, and a more premium interior trim.", benefit: "The XLE is the luxury version of the Camry. You get a host of comfort features that make the car feel more like a Lexus, providing a premium experience every day." },
+                        { point: "Spacious and Quiet Cabin: The Camry offers generous seating space, especially for rear passengers, and a very quiet cabin at highway speeds.", benefit: "This is an incredibly comfortable car for both the driver and passengers. The back seat is huge, and the cabin is so quiet that it makes long trips much more relaxing." },
+                        { point: "Excellent Safety Ratings: The 2013 Camry earned top safety scores from government and independent agencies, equipped with 10 standard airbags.", benefit: "Toyota has always prioritized safety, and this Camry is a great example, with 10 airbags and top crash test ratings to help keep you and your passengers protected." }
+                    ],
+                    starters: [
+                        "When you think about owning a car for the next five years or more, what is the most important quality to you?",
+                        "Are you looking for a car that provides a truly quiet, comfortable, and relaxing driving experience?",
+                        "Is having a proven track record of reliability and low ownership costs a key factor in your decision?"
+                    ]
+                },
+                {
+                    name: "2024 Hyundai Santa Cruz SEL",
+                    snapshot: { stock: "245A", miles: "23,919", color: "Blue Stone", vin: "5NTJC4AE2RH080691" },
+                    valueProp: "A unique 'Sport Adventure Vehicle' that perfectly blends the comfortable ride and modern interior of a crossover SUV with the versatile utility of an open cargo bed, creating a stylish and practical solution for urban adventurers.",
+                    customerProfile: "The active lifestyle enthusiast (20s-40s) who lives in a city or suburb. They need a vehicle that is comfortable and efficient for daily commuting but want the utility to haul dirty gear like mountain bikes, surfboards, or gardening supplies on the weekend.",
+                    sellingPoints: [
+                        { point: "The Best of Both Worlds: The Santa Cruz drives with the comfort and refinement of the Tucson SUV it's based on, but offers a 4.3-foot composite bed for ultimate utility.", benefit: "This is the perfect vehicle for someone who wants the comfortable, easy-to-drive nature of an SUV for their daily life, but needs the versatility of a truck bed for their weekend adventures. You no longer have to choose between comfort and utility." },
+                        { point: "Versatile and Secure Cargo Bed: The bed features a lockable, in-bed trunk that can double as a cooler, an available integrated tonneau cover, and adjustable tie-downs.", benefit: "The bed is incredibly clever. You can lock valuables securely in the weatherproof trunk, cover the entire bed to protect your cargo, and easily tie down any gear you need to haul." },
+                        { point: "Stylish, Modern Interior: The cabin is nearly identical to the well-regarded Tucson, featuring quality materials and modern technology. The SEL trim adds heated seats and a power driver's seat.", benefit: "Unlike a traditional truck, the interior feels like a modern, premium SUV. It's a comfortable and tech-forward space that you'll enjoy spending time in every day." },
+                        { point: "Comprehensive Safety Features: Comes standard with Hyundai SmartSense, including Blind-Spot Collision-Avoidance Assist and Rear Cross-Traffic Collision-Avoidance Assist.", benefit: "You get the utility of a truck with the advanced safety features of a modern family SUV, giving you confidence and peace of mind on every drive." }
+                    ],
+                    starters: [
+                        "What kind of hobbies or activities do you have where you're often putting dirty or bulky gear inside your car?",
+                        "Have you ever wanted the utility of a truck but were put off by the rough ride and poor fuel economy?",
+                        "Are you looking for a vehicle that's as stylish and comfortable as an SUV but offers more versatility for your active lifestyle?"
+                    ]
+                },
+                {
+                    name: "2014 Chevrolet Cruze 1LT",
+                    snapshot: { stock: "473B", miles: "125,007", color: "Champagne Silver Metallic", vin: "Not Available" },
+                    valueProp: "An extremely affordable and fuel-efficient compact sedan that offers a quiet, comfortable ride and a more substantial feel than many of its rivals, making it a smart choice for the budget-first buyer.",
+                    customerProfile: "The student, first-time car buyer, or commuter on a very strict budget. Their primary goal is to find reliable, low-cost transportation with good fuel economy.",
+                    sellingPoints: [
+                        { point: "Efficient Turbocharged Engine: The 1LT trim features the 1.4L turbocharged engine, which provides a better blend of performance and fuel economy, achieving up to 38 MPG on the highway.", benefit: "This turbocharged engine gives you peppy acceleration for city driving while being incredibly fuel-efficient, which will save you a lot of money on your daily commute." },
+                        { point: "Quiet and Composed Ride: The Cruze is known for having a quiet cabin and a smooth, comfortable ride that feels like a larger, more expensive car.", benefit: "Many compact cars can feel noisy and harsh, but the Cruze is praised for its quiet and comfortable ride. It's a car that won't wear you out, even on longer drives." },
+                        { point: "Excellent Safety Ratings: The Cruze earned top safety scores, equipped with 10 standard airbags, including front knee airbags.", benefit: "Safety is a top priority, and the Cruze was engineered to protect you, with 10 airbags and excellent crash test ratings for your peace of mind." },
+                        { point: "Outstanding Affordability: As a higher-mileage vehicle, this Cruze offers dependable and efficient transportation at one of the lowest price points on the lot.", benefit: "This is a fantastic opportunity to get a reliable and fuel-efficient car for a very low price. It's the perfect choice for anyone who needs to keep their transportation costs to an absolute minimum." }
+                    ],
+                    starters: [
+                        "Are you looking for a safe, reliable car with the lowest possible monthly payment?",
+                        "How important is fuel economy to you for your daily driving?",
+                        "Would you appreciate a compact car that feels solid and quiet, more like a midsize sedan?"
+                    ]
+                },
+                {
+                    name: "2019 Cadillac XT4 FWD Premium Luxury",
+                    snapshot: { stock: "497A", miles: "59,212", color: "Stellar Black Metallic", vin: "1GYFZCR46KF155170" },
+                    valueProp: "A compact luxury SUV that delivers distinctive Cadillac styling, a comfortable and feature-rich cabin, and a smooth, responsive powertrain, offering an accessible entry into the premium crossover segment.",
+                    customerProfile: "The brand-conscious professional or couple (30s-60s) who desires the prestige and style of the Cadillac brand. They value a comfortable ride, a luxurious interior, and modern technology in their daily driver.",
+                    sellingPoints: [
+                        { point: "Distinctive Cadillac Design: The XT4 features sharp, creased body lines and signature vertical LED lighting that make it instantly recognizable as a Cadillac.", benefit: "The XT4 has a bold, sophisticated design that is pure Cadillac. It's a stylish vehicle that makes a statement of modern luxury." },
+                        { point: "Premium Luxury Interior: This trim level includes leather seating surfaces, ambient interior lighting, and authentic interior trim accents.", benefit: "The Premium Luxury trim creates a truly upscale environment. From the soft leather seats to the elegant ambient lighting, the cabin is designed for your comfort and enjoyment." },
+                        { point: "Responsive Turbo Power: The 2.0L turbocharged engine delivers 258 lb-ft of torque at low RPMs, providing brisk and responsive acceleration for city and highway driving.", benefit: "The turbocharged engine is very responsive, giving you a confident feeling of power right when you need it for merging or passing, all while being smooth and refined." },
+                        { point: "Class-Leading Rear Legroom: The XT4 was designed to offer best-in-class rear-seat legroom, ensuring comfort for all passengers.", benefit: "Unlike many compact luxury SUVs that have cramped back seats, the XT4 was specifically designed to provide generous legroom, so your rear passengers will be just as comfortable as those in the front." }
+                    ],
+                    starters: [
+                        "Are you looking for a luxury vehicle that combines iconic American style with modern technology and comfort?",
+                        "How important is it that your rear-seat passengers have plenty of space to be comfortable on longer trips?",
+                        "Do you appreciate a vehicle that provides a smooth, quiet, and powerful driving experience for your daily commute?"
+                    ]
+                },
+                {
+                    name: "2021 Chevrolet Silverado 1500 RST",
+                    snapshot: { stock: "KCD440", vin: "1GCUYEED7MZ445548", miles: "21,608", color: "Black" },
+                    valueProp: "Delivers a powerful statement with its street-inspired, monochromatic styling and available V8 power, offering full-size truck capability with a custom, sporty look straight from the factory.",
+                    customerProfile: "The modern truck owner (30s-50s) who uses their vehicle as a daily driver and family hauler but desires an aggressive, sporty appearance. They value aesthetics and on-road performance as much as utility.",
+                    sellingPoints: [
+                        { point: "Aggressive RST Styling: Features body-color bumpers, center bar grille, and door handles for a sleek, monochromatic street-truck look.", benefit: "This truck stands out from the typical chrome-heavy pickups, giving you a custom, sporty look that's both modern and assertive." },
+                        { point: "Proven V8 Power: Often equipped with the 5.3L EcoTec3 V8 engine, providing ample power for towing, hauling, and confident highway merging.", benefit: "You'll have all the power you need for weekend projects or towing a boat to the lake, combined with a satisfying V8 rumble." },
+                        { point: "Modern, Connected Cabin: Includes the Chevrolet Infotainment 3 system with a large touchscreen, Apple CarPlay, and Android Auto.", benefit: "Staying connected is effortless. Your maps, music, and contacts are right on the big screen, making every drive more convenient and enjoyable." },
+                        { point: "Full-Size Capability: Despite its stylish appearance, it retains the core functionality of a Silverado, with a durable bed and strong towing capacity.", benefit: "You get the head-turning looks of a sport truck without sacrificing the real-world utility you need for any job or adventure." }
+                    ],
+                    starters: [
+                        "Are you looking for a truck that makes a statement and doesn't look like every other work truck on the road?",
+                        "How important is having that V8 power and sound in your daily drive?",
+                        "Do you need a truck that's just as comfortable driving the family around town as it is hauling a trailer?"
+                    ]
+                },
+                {
+                    name: "2019 Subaru Forester Touring",
+                    snapshot: { stock: "KCD438", vin: "JF2SKAWC0KH418929", miles: "61,796", color: "Dark Gray Metallic" },
+                    valueProp: "The ultimate combination of Subaru's legendary safety and all-weather capability with top-tier luxury and technology. It's the smartest, most comfortable, and feature-packed Forester for those who want it all.",
+                    customerProfile: "The safety-conscious family or individual (30s-60s) who values practicality and reliability but also desires premium comfort and the latest technology. They lead an active lifestyle and need a dependable vehicle for all seasons.",
+                    sellingPoints: [
+                        { point: "Standard Symmetrical All-Wheel Drive: Provides unbeatable traction and stability in rain, snow, and on rough roads.", benefit: "You'll have peace of mind and confidence in any weather condition, knowing your vehicle is always providing maximum grip." },
+                        { point: "Top-of-the-Line Touring Trim: Includes exclusive features like luxurious saddle brown leather seats, a heated steering wheel, and heated rear seats.", benefit: "This isn't just a practical SUV; it's a first-class experience. You and your passengers will be comfortable no matter the weather outside." },
+                        { point: "DriverFocus Distraction Mitigation System: An advanced safety feature that uses a camera to monitor the driver for signs of fatigue or distraction and provides an alert.", benefit: "This is like having an attentive co-pilot. It's an extra layer of safety that helps ensure you're always focused on the road, protecting you and your loved ones." },
+                        { point: "Excellent Visibility & Spacious Cabin: Designed with large windows and a high seating position for a commanding view, plus a cavernous cargo area.", benefit: "You'll feel more confident and aware of your surroundings while driving, and you'll never have to worry about having enough space for groceries, gear, or luggage." }
+                    ],
+                    starters: [
+                        "How important is having the absolute best safety and driver-assist technology in your next vehicle?",
+                        "Are you looking for a vehicle that gives you go-anywhere AWD capability without sacrificing luxury and comfort?",
+                        "Have you ever experienced a car that can actually alert you if you get distracted or drowsy?"
+                    ]
+                },
+                 {
+                    name: "2019 Toyota Tacoma TRD Sport",
+                    snapshot: { stock: "KCD439", vin: "3TMAZ5CN7KM094926", miles: "82,907", color: "Magnetic Gray Metallic" },
+                    valueProp: "A legendary mid-size truck that blends rugged capability and unmatched reliability with street-smart styling and a sport-tuned suspension for a more engaging on-road experience.",
+                    customerProfile: "The active individual or family (20s-50s) who wants the tough, go-anywhere image and utility of a Tacoma but spends most of their time on pavement. They value style, great resale value, and on-road performance.",
+                    sellingPoints: [
+                        { point: "Iconic TRD Sport Styling: Features a distinctive hood scoop, body-color bumpers and fender flares, and 17-inch alloy wheels for a sporty, aggressive look.", benefit: "This truck has a confident, athletic stance that looks great in the city while still promising the toughness the Tacoma is known for." },
+                        { point: "Sport-Tuned Suspension: The TRD Sport model is equipped with sport-tuned shock absorbers that provide a more responsive and controlled ride on the road.", benefit: "You'll enjoy a more connected and car-like driving experience, with less body roll in corners compared to other trucks, making your daily commute more fun." },
+                        { point: "Bulletproof Reliability & Resale Value: The Tacoma is famous for its long-term durability and consistently has one of the highest resale values of any vehicle on the market.", benefit: "This isn't just a truck, it's a smart investment. You can own it for years with confidence, knowing it will be reliable and hold its value exceptionally well." },
+                        { point: "Durable Composite Bed: The fiber-reinforced Sheet-Molded Composite inner bed is dent-resistant and rust-proof, with an integrated deck-rail system for securing cargo.", benefit: "You can throw your gear in the back without worrying about scratching or denting the bed, and the adjustable tie-downs make it easy to secure any load." }
+                    ],
+                    starters: [
+                        "Are you looking for a truck that's tough and reliable but also fun to drive on your daily commute?",
+                        "Do you like the tough look of a truck but prefer a smoother, more controlled ride on the street?",
+                        "Is owning a vehicle that's known for holding its value a major priority for you?"
+                    ]
+                },
+                {
+                    name: "2017 Hyundai Tucson SE",
+                    snapshot: { stock: "KCD437", vin: "KM8J33A40HU264396", miles: "64,595", color: "Winter White" },
+                    valueProp: "A stylish and comfortable compact SUV that offers a smooth ride, a high-quality interior for its class, and excellent value, making it a smart and practical choice for daily driving.",
+                    customerProfile: "The value-conscious buyer, such as a first-time SUV owner, a young professional, or a small family, who prioritizes comfort, style, and affordability in their daily transportation.",
+                    sellingPoints: [
+                        { point: "Elegant European Styling: The Tucson's design is clean and sophisticated, giving it a more upscale look than many of its competitors.", benefit: "You get a vehicle that looks more expensive than it is, with a timeless design that you'll be proud to park in your driveway." },
+                        { point: "Smooth and Quiet Ride: The suspension is tuned for comfort, effectively soaking up bumps and isolating the cabin from road noise.", benefit: "Your daily commute will be more relaxing and pleasant. It's a comfortable vehicle for both city streets and long highway journeys." },
+                        { point: "Well-Designed, Quality Interior: The cabin features a user-friendly layout with quality materials and soft-touch surfaces that create a premium atmosphere.", benefit: "It’s a space you’ll enjoy spending time in. The controls are easy to use, and the overall fit and finish feel a step above its price point." },
+                        { point: "Great Value and Efficiency: The SE trim provides essential features and excellent fuel economy at an affordable price point, backed by Hyundai's reputation for improving reliability.", benefit: "This is a smart purchase that gives you a stylish, comfortable SUV without breaking the bank, and it's efficient to run week after week." }
+                    ],
+                    starters: [
+                        "Are you looking for a compact SUV that feels a bit more grown-up and stylish than the others?",
+                        "For your daily drive, is a smooth, quiet, and comfortable ride a top priority?",
+                        "Do you appreciate a car that offers a high-quality interior and great features for the money?"
+                    ]
+                },
+                {
+                    name: "2016 Ford Focus SE",
+                    snapshot: { stock: "256C", vin: "1FADP3F2XGL209283", miles: "80,089", color: "Ruby Red Metallic Tinted" },
+                    valueProp: "An affordable and fun-to-drive compact car that offers sharp handling, a comfortable ride, and user-friendly tech, making it a great choice for budget-conscious buyers who still want an engaging driving experience.",
+                    customerProfile: "The student, young professional, or daily commuter looking for a reliable, fuel-efficient, and enjoyable car for a very accessible price. They appreciate a vehicle that handles well and has modern features.",
+                    sellingPoints: [
+                        { point: "Engaging, European-Inspired Handling: The Focus is well-regarded for its agile handling and responsive steering, making it feel nimble and fun on back roads.", benefit: "This is a car that's genuinely enjoyable to drive. It feels planted and confident in corners, making your commute something to look forward to." },
+                        { point: "Quiet and Comfortable Cabin: For a compact car, the Focus offers a surprisingly quiet interior and a ride that's smooth over most surfaces.", benefit: "You get a level of refinement that feels like it belongs in a more expensive car, making for a more relaxing experience on long trips or in traffic." },
+                        { point: "User-Friendly SYNC System: Equipped with Ford's SYNC voice-activated technology for hands-free calls and music control.", benefit: "You can easily control your phone and music with simple voice commands, which helps you keep your hands on the wheel and your eyes on the road." },
+                        { point: "Excellent Value: Combines good fuel economy with a low purchase price and a solid set of features for the money.", benefit: "This is a smart and economical choice that gives you a fun, comfortable, and well-equipped car without a high price tag or expensive fill-ups." }
+                    ],
+                    starters: [
+                        "Are you looking for a car that's not just a boring appliance, but something you'll actually enjoy driving every day?",
+                        "How important is a quiet and comfortable ride to you, even in a smaller, more efficient car?",
+                        "Would you find it useful to control your phone and music just by using your voice?"
+                    ]
+                },
+                {
+                    name: "2016 Chrysler 300C",
+                    snapshot: { stock: "772C", vin: "2C3CCAEG6GH359234", miles: "102,415", color: "Gloss Black" },
+                    valueProp: "A bold American luxury sedan that offers commanding road presence, a spacious and premium interior, and a comfortable ride, delivering a near-luxury experience at a mainstream price.",
+                    customerProfile: "The discerning buyer (40s+) who appreciates traditional full-size sedan comfort and style. They want a vehicle that is comfortable, well-equipped, and makes a strong statement without the premium European price tag.",
+                    sellingPoints: [
+                        { point: "Distinctive, Bold Styling: With its upright grille and muscular proportions, the 300 has an unmistakable and commanding presence on the road.", benefit: "This is a car that gets noticed. It has a timeless, assertive design that projects confidence and classic American luxury." },
+                        { point: "Spacious and Luxurious Cabin: The 300C trim features premium leather-trimmed seats, real wood interior accents, and heated/ventilated front seats for first-class comfort.", benefit: "The interior is your personal retreat. It’s incredibly spacious and quiet, with luxury features that make every journey, short or long, a relaxing experience." },
+                        { point: "Smooth and Powerful Performance: Equipped with a strong V6 engine and a smooth-shifting 8-speed automatic transmission that delivers effortless acceleration.", benefit: "You'll have confident power for highway cruising and passing, all delivered with a level of smoothness and refinement you'd expect from a luxury car." },
+                        { point: "Large, User-Friendly Uconnect Touchscreen: Features an 8.4-inch touchscreen that is widely praised for being one of the most intuitive and easy-to-use infotainment systems on the market.", benefit: "Controlling your navigation, audio, and climate is incredibly simple. The large, clear graphics and logical menus mean less distraction while you're driving." }
+                    ],
+                    starters: [
+                        "Are you looking for a car that offers a truly comfortable and quiet ride, perfect for long road trips?",
+                        "Do you appreciate bold, American styling that stands out from the crowd?",
+                        "How important is having a large, easy-to-use touchscreen to control your car's features?"
+                    ]
+                },
+                {
+                    name: "2024 Toyota Corolla Cross XLE",
+                    snapshot: { stock: "P425", vin: "7MUDAABGXRV088098", miles: "30,332", color: "Cypress" },
+                    valueProp: "A practical, reliable, and high-tech compact SUV that combines the legendary dependability of the Corolla name with the added utility and higher ride height of a crossover, loaded with top-tier XLE features.",
+                    customerProfile: "The pragmatic and safety-conscious buyer (any age) looking for a no-fuss, highly reliable daily driver. They value fuel efficiency, advanced safety features, and the peace of mind that comes with the Toyota brand.",
+                    sellingPoints: [
+                        { point: "Legendary Corolla Reliability: Built on the foundation of one of the best-selling and most reliable nameplates in automotive history.", benefit: "You're getting more than just a crossover; you're buying decades of proven Toyota reliability, which means years of worry-free ownership and excellent resale value." },
+                        { point: "Top-Tier XLE Trim: Includes premium features like SofTex-trimmed seats, a 10-way power-adjustable driver's seat, and dual-zone automatic climate control.", benefit: "You get to enjoy luxury-level comfort and convenience features that make your daily drive that much more enjoyable, without the luxury price tag." },
+                        { point: "Toyota Safety Sense 3.0: Comes standard with Toyota's latest suite of advanced safety features, including Proactive Driving Assist and enhanced lane-keeping systems.", benefit: "This vehicle is actively working to help keep you safe, with some of the most advanced standard safety technology in its class for your ultimate peace of mind." },
+                        { point: "Efficient and Practical: Offers excellent fuel economy and a versatile cargo area, making it the perfect do-it-all vehicle for commutes, errands, and weekend trips.", benefit: "It's the smart choice that does everything well. You save money on gas while having all the space and flexibility you need for your lifestyle." }
+                    ],
+                    starters: [
+                        "When you think about your next car, is proven, long-term reliability at the top of your list?",
+                        "Are you looking for a vehicle with the practical space of an SUV but the easy-to-drive nature and efficiency of a car?",
+                        "How important is it to you that the most advanced safety features come standard, not as expensive options?"
+                    ]
+                },
+                {
+                    name: "2022 Ford Edge SEL",
+                    snapshot: { stock: "P427", vin: "2FMPK4J94NBA60877", miles: "75,705", color: "Iconic Silver Metallic" },
+                    valueProp: "A stylish and comfortable midsize SUV that offers a spacious, tech-forward cabin and a smooth, composed ride, making it an excellent choice for families and professionals who value comfort and modern features.",
+                    customerProfile: "The modern family or professional (30s-50s) who needs a versatile two-row SUV. They prioritize a comfortable ride, a quiet cabin, and a large, easy-to-use infotainment screen for daily commutes and road trips.",
+                    sellingPoints: [
+                        { point: "Commanding 12-inch Center Touchscreen: The interior is dominated by a huge, vertically oriented touchscreen running Ford's SYNC 4A software.", benefit: "All your controls, from navigation to climate, are on this massive, tablet-like screen that's incredibly intuitive and easy to use, giving the whole cabin a high-tech feel." },
+                        { point: "Spacious and Comfortable Interior: Offers generous passenger space in both rows, with ample legroom and headroom for adults, plus a large cargo area.", benefit: "Whether you're driving clients or the kids to soccer practice, everyone will have plenty of room to stretch out and be comfortable, even on long journeys." },
+                        { point: "Smooth and Quiet Ride Quality: The Edge is tuned for comfort, providing a relaxed and composed ride that effectively isolates you from road imperfections.", benefit: "You'll find your daily commute much more relaxing. It’s a quiet and serene vehicle that eats up highway miles with ease." },
+                        { point: "Standard Ford Co-Pilot360™: Comes equipped with a strong suite of standard driver-assist features, including Blind Spot Information System and Lane-Keeping System.", benefit: "The Edge comes standard with advanced safety features that act as an extra set of eyes on the road, giving you more confidence in any driving situation." }
+                    ],
+                    starters: [
+                        "Are you looking for an SUV that makes technology simple with a massive, easy-to-read touchscreen?",
+                        "How important is having a really spacious back seat for your passengers' comfort?",
+                        "Do you prefer a vehicle with a smooth, quiet ride that makes driving feel effortless?"
+                    ]
+                },
+                {
+                    name: "2022 Jeep Cherokee Latitude Lux",
+                    snapshot: { stock: "P424", vin: "1C4PJLMX8ND519639", miles: "42,010", color: "Granite Crystal Metallic Clearcoat" },
+                    valueProp: "Blends legendary Jeep off-road credibility with upscale comfort and features, offering a premium experience with its standard V6 engine and leather interior at a compelling value.",
+                    customerProfile: "The adventurous individual or small family (30s-50s) who wants more than just a standard crossover. They desire the confidence of a capable 4x4 system and appreciate premium features like leather seats and a powerful engine.",
+                    sellingPoints: [
+                        { point: "Standard V6 Power: The Latitude Lux comes standard with the 3.2L Pentastar V6 engine, offering smooth, strong acceleration and increased towing capacity over the base engine.", benefit: "You get the confident power you need for any situation, from merging onto the highway to towing a small trailer, which you won't find in many competitors' base models." },
+                        { point: "Premium Lux Interior: This trim level includes desirable features like Nappa leather-trimmed seats, heated front seats, and a heated steering wheel.", benefit: "You can enjoy true premium comfort every day. The heated seats and steering wheel make cold mornings so much better, and the leather adds a touch of class to the rugged interior." },
+                        { point: "Trail-Ready Capability: As a Jeep, it offers a level of off-road and all-weather capability that many car-based crossovers can't match.", benefit: "Whether you're navigating a snowy road or an unpaved trail to a campsite, you can have confidence in the Cherokee's ability to get you there safely." },
+                        { point: "User-Friendly Uconnect® 4 System: Features a responsive 8.4-inch touchscreen with Apple CarPlay and Android Auto integration.", benefit: "The infotainment system is one of the easiest to use in the industry. It connects seamlessly with your phone, putting your favorite apps right on the dash." }
+                    ],
+                    starters: [
+                        "Are you looking for an SUV that offers genuine off-road capability, not just the look of one?",
+                        "How important is having the smooth, strong power of a V6 engine in your daily driver?",
+                        "Do you believe a rugged SUV can still have premium comforts like heated leather seats and a heated steering wheel?"
+                    ]
+                },
+                {
+                    name: "2019 Toyota Tundra SR5",
+                    snapshot: { stock: "P422", vin: "5TFRY5F18KX247158", miles: "64,134", color: "Midnight Black Metallic" },
+                    valueProp: "A full-size truck that offers legendary Toyota reliability, a standard V8 engine, and an incredibly spacious CrewMax cab, making it the proven choice for anyone who values long-term durability and passenger comfort.",
+                    customerProfile: "The pragmatic truck owner, family man, or business owner (30s-60s) who needs a dependable workhorse. Their top priorities are reliability, low maintenance costs, and a spacious, comfortable back seat for family or crew.",
+                    sellingPoints: [
+                        { point: "Legendary Reliability and Durability: The Tundra is built on a reputation for being one of the most reliable and long-lasting trucks on the market.", benefit: "This is a truck you can count on, year after year. It's engineered to be low-maintenance and hold its value, making it one of the smartest purchases in the full-size segment." },
+                        { point: "Standard 5.7L i-FORCE V8 Engine: Every Tundra of this generation comes with a powerful and proven V8, delivering strong towing capability and a satisfying engine note.", benefit: "You never have to worry about being short on power. The standard V8 provides effortless performance for towing, hauling, or any demanding task." },
+                        { point: "Cavernous CrewMax Cab: The CrewMax offers an enormous back seat with limousine-like legroom, making it exceptionally comfortable for adult passengers.", benefit: "This is the perfect truck for family road trips or for taking the work crew to a job site. Your rear passengers will have more space and comfort than in almost any other truck." },
+                        { point: "Standard Toyota Safety Sense™ P (TSS-P): Equipped with advanced safety features like a Pre-Collision System with Pedestrian Detection and Dynamic Radar Cruise Control.", benefit: "Toyota makes safety a priority. You get a suite of advanced features that work to help prevent accidents, providing extra peace of mind for you and your passengers." }
+                    ],
+                    starters: [
+                        "When you think about a truck, is bulletproof, long-term reliability the most important factor for you?",
+                        "Do you need a truck that can comfortably carry adults in the back seat on long trips?",
+                        "Are you looking for the proven power and sound that only a standard V8 can deliver?"
+                    ]
+                },
+                {
+                    name: "2017 Chevrolet Camaro 2LT",
+                    snapshot: { stock: "P426", vin: "1G1FD1RSXH0104766", miles: "65,669", color: "Hyper Blue Metallic" },
+                    valueProp: "Offers iconic American muscle car styling and sharp, athletic handling with the added comfort and tech of the 2LT trim, providing a perfect blend of daily-drivable fun and head-turning looks.",
+                    customerProfile: "The driving enthusiast (any age) who has always wanted a sports car but needs it to be comfortable and modern enough for daily use. They value performance, style, and technology in one exciting package.",
+                    sellingPoints: [
+                        { point: "Athletic, RWD Handling: Built on the superb Alpha platform, the Camaro is praised for its sharp steering, balanced chassis, and agile feel.", benefit: "This isn't just a straight-line muscle car; it's a true sports car that's incredibly fun and rewarding to drive on winding roads." },
+                        { point: "Upgraded 2LT Trim: Adds desirable features over the base model, including heated and ventilated leather seats and a premium Bose audio system.", benefit: "You get the thrilling performance of a Camaro without sacrificing comfort. It’s a car you can enjoy year-round, on your commute or a weekend cruise." },
+                        { point: "Potent V6 Engine: The standard 3.6L V6 in the 2LT provides an impressive 335 horsepower, delivering thrilling acceleration and a great engine sound.", benefit: "You get that classic sports car sound and exhilarating performance every time you press the gas pedal, making every drive an event." },
+                        { point: "Modern Tech-Focused Cockpit: Features the Chevrolet MyLink infotainment system with Apple CarPlay and Android Auto on a large touchscreen.", benefit: "Your cockpit is as high-tech as it is sporty. You have seamless access to your phone's navigation, music, and apps right on the dash." }
+                    ],
+                    starters: [
+                        "Are you looking for a car that's not just transportation, but an actual experience every time you drive it?",
+                        "Do you want the performance of a true sports car, but with the comforts like heated and cooled leather seats for daily driving?",
+                        "Have you always wanted a muscle car with the latest technology, like Apple CarPlay?"
+                    ]
+                },
+                {
+                    name: "2015 Dodge Durango R/T",
+                    snapshot: { stock: "P423", vin: "1C4SDJCT1FC128067", miles: "77,950", color: "True Blue Pearlcoat" },
+                    valueProp: "A muscular three-row SUV that blends V8 power with family-friendly utility. The Durango R/T offers spirited performance and towing capability while providing a comfortable, feature-packed cabin for up to seven. It's the best of both worlds - a sport-infused SUV that fulfills weekday family duties and weekend adventure cravings with equal ease.",
+                    customerProfile: "Active families or individuals who need generous passenger space and cargo room but refuse to give up on performance and style. Ideal for someone who wants the power to tow boats or trailers and appreciates a confident, all-wheel-drive ride in bad weather, yet also seeks an upscale, comfortable environment for daily commuting and road trips. This customer values versatility - one vehicle that can handle the school run, a Costco haul, and a camping trip, all while looking and feeling exciting to drive.",
+                    sellingPoints: [
+                        { point: "HEMI V8 Performance - The R/T's 5.7L V8 delivers 360 horsepower for thrilling acceleration and up to 7,400 lbs towing capacity, so you can confidently haul campers or trailers without needing a dedicated truck.", benefit: "Enjoy muscle-car power in an SUV and expand your adventure possibilities (boats, ATVs, etc.)." },
+                        { point: "Three-Row Flexibility - Genuine seven-passenger seating with fold-flat second and third rows means you can carry the whole family and their gear.", benefit: "Take extra friends to the game or fold the seats and load up furniture from Home Depot - this Durango adapts to your needs on the fly." },
+                        { point: "Sport-Tuned Ride The R/T trim's performance-tuned suspension and all-wheel drive create agile handling and sure-footed traction.", benefit: "You'll feel confident and in control on curvy roads or snowy streets, with a ride that's engaging for you as the driver yet still smooth and comfortable for passengers." },
+                        { point: "Premium Cabin Features - Includes leather-trimmed seating, a touchscreen infotainment system with navigation, and a Beats premium audio system.", benefit: "Everyone rides in comfort and style - kids stay entertained on long drives, and you enjoy modern conveniences like Bluetooth, heated seats, and memory settings that make daily driving easier." },
+                        { point: "Bold R/T Styling - Factory 20-inch alloy wheels, a performance hood scoop, and gloss black accents give this Durango a head-turning presence.", benefit: "You drive an SUV that stands out from the crowd - the curb appeal and sporty vibe will make you smile every time you walk up to it, knowing it's as capable as it looks." }
+                    ],
+                    starters: [
+                        "What do you currently drive, and are you looking for more space or power in your next vehicle?",
+                        "Do you have any hobbies or weekend activities that involve towing or road trips?",
+                        "How important is it for you to have a vehicle that's both fun to drive and practical for family use?"
+                    ]
+                },
+                {
+                    name: "2020 Volkswagen Tiguan SEL",
+                    snapshot: { stock: "818A", vin: "3VV2B7AX9LM125699", miles: "46,930", color: "Silk Blue Metallic" },
+                    valueProp: "A refined and versatile compact SUV that brings together European driving dynamics with family-friendly practicality. The Tiguan SEL offers a high-quality interior and advanced tech in a right-sized package, including an optional third-row seat for extra flexibility. It's the go-anywhere, do-anything SUV that feels agile like a car but can handle the duties of a larger vehicle when needed.",
+                    customerProfile: "Busy professionals or young families who need a reliable daily driver that's easy to maneuver in the city, yet spacious enough for road trips, kids, and cargo. This customer appreciates German build quality and a touch of luxury, valuing features like a crisp digital dashboard and safety systems. They want a vehicle that's comfortable for commuting and impresses with its style, but also one that can adapt - whether it's shuttling colleagues to lunch, taking the kids to soccer practice, or loading up at Costco.",
+                    sellingPoints: [
+                        { point: "Turbocharged Efficiency - The Tiguan's 2.0L TSI turbo engine provides lively acceleration when merging or passing, while still returning good fuel economy.", benefit: "You'll enjoy a responsive, fun drive day-to-day without overpaying at the pump - a great balance of pep and efficiency for your commute." },
+                        { point: "Available 3rd-Row Seating - Unique in this class, the Tiguan can carry up to seven passengers with its compact third-row (best for kids or occasional use).", benefit: "You have the flexibility to carpool the team or visiting family members in a pinch, yet you're driving a trim SUV that's easy to park and drive solo." },
+                        { point: "SEL Premium Appointments Features like the Volkswagen Digital Cockpit (a customizable digital gauge cluster), leatherette seating surfaces, and dual-zone climate control come standard.", benefit: "Every drive feels upscale and tailored to you - you can configure your dash view, everyone stays comfortable, and the cabin materials feel durable and classy." },
+                        { point: "Advanced Safety Suite - Equipped with VW's IQ.DRIVE driver aids, including adaptive cruise control, lane-keeping system, blind spot monitor, and automatic emergency braking.", benefit: "Whether you're on a long highway journey or a hectic school run, the Tiguan is actively looking out for you, reducing stress and helping to prevent accidents - keeping your family and investment safe." },
+                        { point: "4MOTION® All-Wheel Drive - The SEL offers Volkswagen's intelligent AWD system.", benefit: "Confident traction in rain, snow, or dirt roads means you can tackle Midwest winters or muddy campground paths without worry. It sends power to the wheels that need it, giving you sure-footed stability when conditions get challenging." }
+                    ],
+                    starters: [
+                        "Have you owned a Volkswagen before, or what do you know about German-engineered cars?",
+                        "Do you see yourself using the third-row seating, or is cargo space more important for you?",
+                        "What are your daily commutes and weekend drives like?"
+                    ]
+                },
+                {
+                    name: "2025 Mazda CX-30 2.5 S",
+                    snapshot: { stock: "P420", miles: "10,759", color: "Deep Crystal Blue Mica", vin: "3MVDMBAM1SM814563" },
+                    valueProp: "A sporty crossover that delivers the soul of a Mazda sports sedan with the practicality of an SUV. The CX-30 2.5 S combines sharp handling and a premium-feeling interior with the versatility to tackle daily errands and weekend getaways. It's a compact vehicle that punches above its weight in refinement and driving joy, making mundane commutes something to look forward to.",
+                    customerProfile: "Singles, couples, or young-at-heart empty nesters who appreciate driving as more than just transportation. This customer likely enjoys taking the scenic route and values a cabin that feels upscale and intimate. They need hatchback flexibility for cargo (groceries, gym gear, luggage) but don't require a large SUV. The ideal buyer is style-conscious and wants confidence-inspiring safety.",
+                    sellingPoints: [
+                        { point: "Mazda Signature Handling - Precise steering and a well-tuned suspension give the CX-30 a responsive, nimble feel around corners.", benefit: "You get a crossover that's genuinely fun on twisty roads, making your daily drive engaging rather than a chore - it feels tight and agile, like a smaller car." },
+                        { point: "Peppy 2.5L Engine The 2.5 S packs 186 hp, plenty of punch for a vehicle this size.", benefit: "Quick acceleration for merging and confident passing on the highway, all while maintaining good fuel economy. You won't feel sluggish even with passengers or cargo on board." },
+                        { point: "Upscale Interior Finishes - From the soft-touch materials to available leatherette trim and an elegant, simplified dashboard, the CX-30's cabin looks and feels premium.", benefit: "You'll enjoy a quiet, comfortable environment that rivals luxury brands - a rewarding experience every time you step in, especially on longer drives or nights out." },
+                        { point: "i-Activ All-Wheel Drive (Optional) - Many CX-30 models come with Mazda's predictive AWD.", benefit: "If equipped, it actively monitors road conditions to adjust traction, keeping you safe and sure-footed through heavy rain or light snow. That added confidence means you can take spur-of-the-moment road trips regardless of forecast." }
+                    ],
+                    starters: [
+                        "What do you currently drive, and what do you enjoy or wish you could change about it?",
+                        "Do you like taking the long, scenic route or driving just for the fun of it?",
+                        "How important is the look and feel of the interior to you?"
+                    ]
+                },
+                {
+                    name: "2024 Mazda CX-90 PHEV Premium Plus",
+                    snapshot: { stock: "P419", miles: "23,444", color: "Rhodium White Premium", vin: "JM3KKEHA3R1117647" },
+                    valueProp: "The pinnacle of Mazda's engineering, offering a luxurious three-row experience with the advanced efficiency of a plug-in hybrid. This CX-90 delivers powerful performance, a stunningly crafted interior, and the ability to handle daily commutes on pure electric power, making it the sophisticated choice for the modern, eco-conscious family.",
+                    customerProfile: "The environmentally-aware, tech-savvy family (30s-50s) who needs three-row seating but desires a premium, engaging driving experience. They likely have a place to charge at home and love the idea of running errands and commuting gas-free, but want the flexibility of a gasoline engine for long road trips. They are cross-shopping luxury brands like Acura, Volvo, and Genesis.",
+                    sellingPoints: [
+                        { point: "Plug-In Hybrid Powertrain: Offers up to 26 miles of all-electric range for gas-free commuting, combined with a powerful gasoline engine for a total of 323 horsepower.", benefit: "You can handle most of your daily driving without using a single drop of gas, saving you significant money. For longer trips, you have the peace of mind of a traditional gas engine, so there's absolutely no range anxiety." },
+                        { point: "Exquisite, Premium Interior: The Premium Plus trim features Nappa leather, real wood trim, and a driver-focused cockpit with a large 12.3-inch display.", benefit: "You're surrounded by materials and craftsmanship that rival luxury vehicles costing thousands more. It's a serene and beautiful space that makes every drive feel special." },
+                        { point: "Performance-Oriented AWD: Built on a rear-wheel-drive-biased platform, the CX-90 handles with the agility and engagement of a smaller, sportier vehicle.", benefit: "Unlike most three-row SUVs that feel heavy and disconnected, the CX-90 is genuinely enjoyable to drive. It feels balanced and responsive, making even routine drives a pleasure." },
+                        { point: "Advanced Safety and Technology: Comes loaded with a full suite of i-Activsense safety features, including a 360° View Monitor and front/rear parking sensors.", benefit: "You have a comprehensive suite of technology working to keep you safe and make driving easier, from seeing all around the vehicle in tight parking lots to advanced collision avoidance systems." }
+                    ],
+                    starters: [
+                        "Have you considered a plug-in hybrid before? How would you feel about doing most of your daily errands without ever needing to visit a gas station?",
+                        "Are you looking for a three-row SUV that actually feels engaging and fun to drive, not just a utility vehicle?",
+                        "When you think of a premium interior, what features are most important to you? (Then point to the Nappa leather, wood trim, etc.)"
+                    ]
+                },
+                {
+                    name: "2022 Hyundai Venue Limited",
+                    snapshot: { stock: "P417", miles: "17,131", color: "Galactic Gray", vin: "KMHRC8A34NU132910" },
+                    valueProp: "A city-sized SUV that's big on personality and value. The Hyundai Venue Limited packs a surprising amount of technology, safety, and comfort into a compact footprint. It's an ideal mix of practicality and style for urban adventures - easy to park, fun to drive, and loaded with modern features that make your daily commute or weekend escapes convenient and enjoyable.",
+                    customerProfile: "Urban dwellers, first-time car buyers, or downsizers who want the benefits of an SUV (higher driving position, hatchback versatility) without the bulk or fuel bill. This customer appreciates a good deal - they want a vehicle that's affordable to buy and run but doesn't skimp on creature comforts or safety. They likely have a vibrant lifestyle in the city, enjoy weekend brunches, concerts, or short road trips, and need a car that can zip through traffic, fit in tight parking, and reflect their youthful, practical style.",
+                    sellingPoints: [
+                        { point: "Ultra-Compact & Maneuverable - The Venue's petite size and tight turning radius make U-turns and parallel parking a snap.", benefit: "You'll effortlessly navigate crowded downtown streets and confidently slip into parking spots that others pass by - less stress every time you drive in the city." },
+                        { point: "Exceptional Fuel Economy Its efficient 1.6L engine delivers up to ~33 MPG combined.", benefit: "Save money with fewer stops at the gas station. Whether you're a commuter or a student on a budget, the Venue keeps running costs low so you can spend more on the experiences you love." },
+                        { point: "Loaded Limited Trim - As the top trim, it includes premium touches like heated seats, a sunroof, keyless entry/push-button start, and upgraded upholstery.", benefit: "You get a comfortable, upscale experience (warm seats on cold mornings, open-air feeling on nice days) usually found in pricier cars - enhancing your daily drive without breaking the bank." },
+                        { point: "Modern Tech & Connectivity An 8-inch touchscreen with built-in navigation, Apple CarPlay/Android Auto, and a crisp audio system come standard.", benefit: "Stay seamlessly connected to your digital life access your music, messages, and maps hands-free, so your drives are both entertaining and safe." }
+                    ],
+                    starters: [
+                        "Where do you find yourself driving and parking most often?",
+                        "Are there features you've been wishing for in your current car?",
+                        "How do you feel about driving in heavy traffic or tight spaces?"
+                    ]
+                },
+                {
+                    name: "2020 Subaru Forester Limited",
+                    snapshot: { stock: "P421", miles: "78,973", color: "Magnetite Gray Metallic", vin: "JF2SKAUC5LH581984" },
+                    valueProp: "A safe and capable SUV that has your back on any road, under any weather. The Subaru Forester Limited brings together the brand's legendary All-Wheel Drive and advanced safety with a roomy, airy interior. It's a vehicle that inspires confidence - whether you're navigating a winter storm or taking a cross-country trip all while keeping the whole family comfortable and connected. Dependability and versatility are at the heart of the Forester, making it a trusted companion for life's journeys.",
+                    customerProfile: "Families or individuals who lead active lifestyles and won't be slowed down by a bit of rain or snow. Think of a customer who loves hiking, skiing, or simply wants assurance that their vehicle can handle muddy back roads to a cabin as easily as the daily suburban grind. They value safety above all and appreciate practical features.",
+                    sellingPoints: [
+                        { point: "Symmetrical All-Wheel Drive - Power is continuously distributed to all four wheels.", benefit: "You have unmatched traction and stability in rain, snow, or dirt. The Forester 'sticks' to the road, giving you confidence when Mother Nature throws a curveball." },
+                        { point: "EyeSight® Driver Assist Technology - Includes adaptive cruise control, automatic emergency braking, and lane centering.", benefit: "It's like having an extra set of vigilant eyes on the road. On long highway drives or stop-and-go traffic, the car helps keep safe distances and can even apply brakes to avoid or mitigate collisions." },
+                        { point: "Spacious, Family-Friendly Cabin The Forester boasts one of the largest interiors in its class, with tall ceilings and enormous cargo capacity.", benefit: "Everyone - even tall teens or grandparents rides comfortably with ample headroom and legroom. You can pack camping gear, a stroller, or a month's worth of groceries without playing Tetris." },
+                        { point: "Limited Trim Comforts - Features leather upholstery, a power moonroof, dual-zone climate control, and heated seats front and rear.", benefit: "Both driver and passengers get a touch of luxury and personalization. You stay toasty on cold mornings, and your passenger can set a different temperature." }
+                    ],
+                    starters: [
+                        "Have you ever experienced driving a Subaru in bad weather?",
+                        "What do you typically do on weekends for fun?",
+                        "How important is safety technology to you in choosing a vehicle?"
+                    ]
+                },
+                {
+                    name: "2016 Honda CR-V LX",
+                    snapshot: { stock: "P418", miles: "90,983", color: "Alabaster Silver Metallic", vin: "2HKRM3H3XGH504967" },
+                    valueProp: "A tried-and-true champion of reliability in the SUV world. The 2016 Honda CR-V LX offers worry-free ownership, excellent fuel efficiency, and ample practicality. It's the kind of vehicle that becomes an easy part of your everyday life always ready to haul what you need, sip gas lightly, and keep going strong for years. With the CR-V, you're investing in a stress-free driving experience, backed by Honda's reputation for longevity and strong resale value.",
+                    customerProfile: "A practical individual or family looking for a dependable daily driver that can handle diverse roles. This customer might be a commuter with a long daily drive who appreciates good gas mileage, or a parent who needs a safe, roomy vehicle for school drop-offs and errands. They're not seeking flashy or ultra-fancy - they want something comfortable, sensible, and enduring.",
+                    sellingPoints: [
+                        { point: "Legendary Reliability - It's common to see CR-Vs comfortably exceed 150k+ miles with minimal issues.", benefit: "You can drive this CR-V with confidence for many years ahead. It's a vehicle that rarely sees the repair shop outside of routine maintenance translating to lower ownership costs and peace of mind." },
+                        { point: "Excellent Fuel Efficiency The 2.4L i-VTEC engine achieves around 26 MPG city/32 MPG highway.", benefit: "Save money every time you drive. Whether you have a long commute or love weekend road trips, fewer stops for gas mean more money in your pocket and less time wasted." },
+                        { point: "Spacious & Versatile Interior - The CR-V's clever design provides a roomy rear seat and a large cargo area with easy fold-down rear seats.", benefit: "Need to move a small piece of furniture or load up for a vacation? It's simple you can create a flat load floor in seconds and fit surprisingly large items." },
+                        { point: "User-Friendly Features The LX comes with essentials like a multi-angle rearview camera, Bluetooth connectivity, and USB audio input.", benefit: "Everyday driving is easier and safer - backing out of driveways or parking spots is less stressful when you can see everything behind you, and connecting your phone for calls or music keeps you entertained and focused on driving." }
+                    ],
+                    starters: [
+                        "Have you owned a Honda before? What do you remember most about it?",
+                        "What do you primarily use your vehicle for during the week?",
+                        "Do you ever find yourself needing more space or flexibility than your current car offers?"
+                    ]
+                },
+                {
+                    name: "2020 Hyundai Santa Fe SEL",
+                    snapshot: { stock: "865A", miles: "130,850", color: "Lava Orange", vin: "5NMS3CADXLH267198" },
+                    valueProp: "A value-packed midsize SUV that offers comfort, space, and extensive safety features at an attractive price point. The 2020 Hyundai Santa Fe SEL proves you don't have to spend luxury-brand money to get a quiet, smooth ride and cutting-edge technology. It's an SUV designed to be family-first, with reliability and convenience at its core.",
+                    customerProfile: "A pragmatic family or individual who needs more room than a compact SUV provides but doesn't want the bulk of a three-row vehicle. This customer is likely upgrading from a smaller car or crossover, seeking enhanced comfort for daily commuting and road trips. They value modern safety features and appreciate a good deal.",
+                    sellingPoints: [
+                        { point: "Roomy 2-Row Cabin - The Santa Fe provides generous space for five adults and a large cargo area in back.", benefit: "Everyone gets ample legroom and headroom - even the back seats recline for comfort. Plus, you can fit luggage, groceries, or sports equipment for the whole crew without struggling." },
+                        { point: "Comprehensive Safety Suite - Equipped with Hyundai SmartSense including forward collision-avoidance assist, lane keeping assist, and blind-spot collision avoidance.", benefit: "These features act like an extra set of eyes, significantly reducing the chance of accidents. The Santa Fe can automatically brake if a pedestrian steps out unexpectedly, providing reassurance and protection for your family." },
+                        { point: "Smooth and Quiet Ride Tuned suspension and sound insulation keep the Santa Fe serene on the highway and stable over bumps.", benefit: "Long drives become more relaxing with less fatigue. You can carry on a conversation or enjoy music with minimal road noise, making road trips or the daily commute a pleasant experience for all." },
+                        { point: "Feature-Rich SEL Trim - Includes desirable amenities like heated front seats, a power driver's seat, dual-zone climate control, and a 7-inch touchscreen with Apple CarPlay/Android Auto.", benefit: "You and your passengers enjoy a more luxurious, convenient ride. It feels like you got a lot of 'extras' without paying a premium price." }
+                    ],
+                    starters: [
+                        "What are some must-have features for you in an SUV?",
+                        "How has your current vehicle been meeting your needs for space and safety?",
+                        "Do you do a lot of driving in winter or inclement weather here in Kansas?"
+                    ]
+                },
+                {
+                    name: "2020 Chrysler Pacifica Limited",
+                    snapshot: { stock: "537A", miles: "87,307", color: "Bright White Clearcoat", vin: "2C4RC1GG3LR209153" },
+                    valueProp: "The ultimate family road-trip vehicle that doesn't compromise on luxury or style. The 2020 Chrysler Pacifica Limited redefines the minivan experience with upscale finishes, state-of-the-art entertainment, and ingenious seating solutions. It's a first-class lounge on wheels, engineered for families on the go.",
+                    customerProfile: "Families (large or small) who refuse to view a minivan as a downgrade. These customers value comfort, convenience, and safety above all. They're practical and know that the sliding doors and roomy cabin of a minivan are a game-changer for family logistics. At the same time, they appreciate a bit of indulgence - leather seats, a good sound system - and want a vehicle that parents enjoy driving as much as kids enjoy riding in.",
+                    sellingPoints: [
+                        { point: "Stow 'n Go® Seating Both second and third-row seats can fold completely flat into the floor with minimal effort.", benefit: "Instantly go from 7-passenger people-mover to a vast cargo van. Need to haul an 8-foot ladder or a new TV? No problem. It's unparalleled versatility at your fingertips." },
+                        { point: "Hands-Free Sliding Doors & Liftgate - A wave of your foot opens the side doors or rear liftgate (when keys are in pocket).", benefit: "Loading kids into car seats or unloading groceries is so much easier when you have no free hands. It's a small convenience that you'll appreciate every single day." },
+                        { point: "Uconnect Theater Entertainment (Available) - Dual rear-seat screens with built-in apps/games, Blu-ray player, and device inputs.", benefit: "On long drives, your kids can watch movies or play games independently, with wireless headphones on. That means peaceful, quiet journeys for the driver and front passenger." },
+                        { point: "Premium Interior & Tech As a Limited, it features Nappa leather seating, ventilated front seats, a heated steering wheel, and a 20-speaker Harman Kardon audio system.", benefit: "Parents ride in first-class comfort and can enjoy their favorite music in concert-like quality. The luxurious touches make you feel pampered during daily errands." }
+                    ],
+                    starters: [
+                        "Walk me through a typical morning of getting your family in the car. What's that like?",
+                        "How do you currently keep your kids entertained or comfortable on longer drives?",
+                        "Do you ever find yourself wishing your vehicle had more space or easier ways to load and unload things?"
+                    ]
+                },
+                {
+                    name: "2020 Jeep Cherokee Latitude Plus",
+                    snapshot: { stock: "P410", miles: "88,773", color: "Diamond Black Crystal Pearlcoat", vin: "1C4PJLLB1LD582388" },
+                    valueProp: "A balanced SUV that offers a comfortable daily driving experience with the heart of a Jeep. The 2020 Jeep Cherokee Latitude Plus gives you refined on-road manners, modern technology, and the rugged capability heritage to venture off the pavement when duty or adventure calls. It's the SUV that transitions seamlessly from workweek to weekend.",
+                    customerProfile: "Professionals or small families looking for an SUV that's practical for everyday life but also feeds their sense of adventure. They are drawn to the Jeep brand because it symbolizes freedom and capability, but they also expect comfort, safety, and connectivity in a modern vehicle.",
+                    sellingPoints: [
+                        { point: "Proven 4x4 Capability - With Jeep's Active Drive 4x4 system, the Cherokee can automatically engage 4WD when needed and offers Selec-Terrain modes (Snow, Sport, Sand/Mud).", benefit: "You'll feel secure driving in heavy rain, snow, or on dirt paths - the vehicle adapts for optimum grip, expanding where and when you can travel with confidence." },
+                        { point: "Smooth & Efficient Powertrain The 2.4L Tigershark engine balances good fuel economy with ample power, and the 9-speed automatic is tuned for smooth shifts.", benefit: "In daily driving, you get a buttery ride and respectable gas mileage for an SUV of this size. It accelerates without fuss and makes your commute comfortable." },
+                        { point: "Latitude Plus Comforts - Upgraded cloth/vinyl seats with lumbar support, a power driver's seat, and keyless Enter-N-Go are part of this trim.", benefit: "You and your passengers enjoy an extra level of comfort and convenience. Small quality-of-life perks that make every trip nicer." },
+                        { point: "Uconnect 7-inch Touchscreen & Connectivity - Includes Apple CarPlay/Android Auto and Bluetooth.", benefit: "Easy integration of your smartphone means your navigation, calls, and music are seamlessly at your command via voice or touch. The interface is user-friendly and responsive." }
+                    ],
+                    starters: [
+                        "Tell me about what you do on weekends or any hobbies that have you driving off the beaten path.",
+                        "How has your current vehicle handled bad weather or road conditions?",
+                        "Are you planning on keeping your next vehicle for a long time or through tough use?"
+                    ]
+                },
+                {
+                    name: "2019 MINI Hardtop Cooper S",
+                    snapshot: { stock: "P413", miles: "67,209", color: "Moonwalk Grey Metallic", vin: "WMWXP7C50K2A50575" },
+                    valueProp: "A fun-sized performance car that's brimming with character and premium touches. The 2019 MINI Cooper S Hardtop delivers go-kart-like handling and turbocharged excitement wrapped in an iconic design. Owning this MINI isn't just about getting from A to B - it's about enjoying every twist and turn along the way.",
+                    customerProfile: "Enthusiasts or style-conscious drivers who see their car as an expression of their personality. They value easy parking and maneuverability, but refuse to settle for a dull econobox. They want responsive performance and also appreciate quality - they expect a well-crafted interior and modern tech.",
+                    sellingPoints: [
+                        { point: "Turbocharged Zest The Cooper S's 2.0L turbo engine pumps out about 189 horsepower in a small, lightweight body.", benefit: "Quick acceleration and punchy responsiveness transform daily driving into a thrill. Merging onto highways or darting through city traffic is effortless and fun." },
+                        { point: "Go-Kart Handling - MINIs are famous for their tight suspension and precise steering, and the Hardtop's short wheelbase enhances that agility.", benefit: "You'll eagerly seek out roundabouts and winding roads because the car feels so alive and planted. Parking and U-turns are a breeze too." },
+                        { point: "Compact Size, Surprising Space - It comfortably seats four and the hatchback design allows the rear seats to fold for cargo.", benefit: "While it's petite on the outside for stress-free parking, you can still fit a grocery haul or luggage for a weekend trip inside. It's the perfect blend of urban practicality and fun." },
+                        { point: "Premium Build & Quirky Charm - High-quality materials, a unique circular central display, and toggle switch controls give the MINI a boutique feel.", benefit: "Every time you step in, it feels special. You'll appreciate the solid 'thunk' of the doors, the refined quiet at cruise, and those fun design touches that make even a traffic jam more tolerable." }
+                    ],
+                    starters: [
+                        "What drew you to consider a MINI Cooper S? Is it the style, the drive, or something else?",
+                        "Do you do most of your driving solo or with passengers?",
+                        "Have you had a chance to drive a MINI before?"
+                    ]
+                },
+                {
+                    name: "2018 Ford Fusion Hybrid SE",
+                    snapshot: { stock: "P414", miles: "65,556", color: "Shadow Black", vin: "3FA6P0LUXJR220760" },
+                    valueProp: "A midsize sedan that goes the extra mile literally. The 2018 Ford Fusion Hybrid SE seamlessly blends gasoline and electric power to deliver exceptional fuel efficiency without compromising comfort or style. It's a smart choice for those who want to be eco-conscious and economical in their daily drive.",
+                    customerProfile: "Commuters with long drives, eco-conscious drivers, or perhaps someone coming from an SUV looking to downsize to a more fuel-efficient car. This customer is pragmatic they calculate how much they spend on fuel and love the idea of cutting that in half. They still need a spacious, reliable car for family or business.",
+                    sellingPoints: [
+                        { point: "Outstanding Fuel Economy The Fusion Hybrid achieves around 43 MPG city / 41 MPG highway.", benefit: "Fewer stops for gas means more money in your pocket and less time wasted during your busy week. You can commute all week on one tank or roughly double your range on the same fuel budget." },
+                        { point: "Seamless Hybrid Drive - It automatically switches between electric motor and gasoline engine for optimum efficiency and power.", benefit: "You'll experience an incredibly smooth and quiet ride - in city traffic, the car might run on silent electric mode a good portion of the time. Just get in and go, and the Fusion Hybrid takes care of the efficiency in the background." },
+                        { point: "Regenerative Braking - The battery recharges as you brake.", benefit: "Not only does this improve fuel economy, but brake pads also last longer because the system uses the electric motor to slow the car, recapturing energy. Result: Lower maintenance costs." },
+                        { point: "Spacious & Feature-Rich - The Fusion is a roomy midsize sedan with comfortable seating for five and a large trunk. The SE trim includes dual-zone climate control and power driver's seat.", benefit: "You and your passengers ride in comfort and stay conveniently connected. It's efficiency without sacrificing the amenities that make a drive pleasant." }
+                    ],
+                    starters: [
+                        "Approximately how many miles do you drive in a year, and have you calculated what you spend on fuel?",
+                        "Have you driven a hybrid before or are you curious how it feels on the road?",
+                        "What kind of driving is most of your commute city, highway, stop-and-go?"
+                    ]
+                },
+                {
+                    name: "2017 Ford Escape SE",
+                    snapshot: { stock: "P412", miles: "68,139", color: "Ruby Red Metallic Tinted Clearcoat", vin: "1FMCU0GD3HUC86162" },
+                    valueProp: "A versatile compact SUV that's just the right size for both city and suburban life. The 2017 Ford Escape SE offers a peppy EcoBoost engine, a comfortable, elevated driving position, and flexible cargo space all wrapped in a stylish package. It delivers the convenience and capability SUV owners love while still driving like a car - nimble, easy to park, and efficient.",
+                    customerProfile: "Someone looking to move up from a sedan to their first SUV, or an empty nester downsizing from a large SUV. This customer appreciates practical features they might have an active lifestyle and need cargo flexibility. At the same time, they don't want to give up driving ease and fuel economy.",
+                    sellingPoints: [
+                        { point: "EcoBoost Performance - The SE likely comes with the 1.5L EcoBoost turbocharged engine delivering strong acceleration with smart fuel efficiency.", benefit: "You get the best of both worlds - a responsive throttle that makes merging onto highways feel effortless, yet you'll still enjoy good gas mileage for its class." },
+                        { point: "Intelligent 4WD (Available) - Automatically adjusts torque between wheels for optimal traction.", benefit: "If this Escape is equipped with 4WD, you can travel with confidence through heavy rain, snow, or on dirt roads. The system kicks in only when needed, so you don't pay a fuel penalty during normal conditions." },
+                        { point: "Flexible Cargo & Seating The rear seats split 60/40 and fold flat, and the load floor is low and wide.", benefit: "Big grocery trip? Gardening supplies? The Escape can handle it. You can easily transform the interior from passenger-friendly to cargo-hauler." },
+                        { point: "SYNC 3 Infotainment (Available) - Ford's user-friendly touchscreen interface with voice control, plus Apple CarPlay/Android Auto capability.", benefit: "Stay conveniently connected and entertained while keeping your eyes on the road. You can use voice commands to make calls or play music, and get navigation from your phone's maps app." }
+                    ],
+                    starters: [
+                        "What are some things you carry around frequently, or how do you use your current vehicle day-to-day?",
+                        "How do you feel about the size of your current car? Is it too small, too big, or just right?",
+                        "Do you travel in bad weather often, or ever find yourself wishing for more traction or security on the road?"
+                    ]
+                },
+                {
+                    name: "2015 Toyota Avalon XLE",
+                    snapshot: { stock: "P411", miles: "77,989", color: "Blizzard Pearl", vin: "4T1BK1EB7FU141714" },
+                    valueProp: "A luxury-like sedan experience with Toyota's legendary reliability. The 2015 Toyota Avalon XLE delivers a plush ride, roomy interior, and upscale features typically found in premium brands, but with the affordable ownership costs and durability that Toyota is known for. It's the kind of car that wraps you in quiet comfort and smoothness, turning every commute into a peaceful retreat.",
+                    customerProfile: "Someone who values comfort, space, and a touch of elegance in their daily drive - perhaps an executive with a long highway commute, or empty nesters who take frequent road trips. They might have considered a Lexus or Acura but prefer the value and low maintenance of a Toyota. They appreciate the finer things like leather seats and a premium sound system but are also practical.",
+                    sellingPoints: [
+                        { point: "Lexus-Level Comfort The Avalon is often compared to its Lexus cousins in ride quality. It boasts a spacious cabin with plush leather seating and a suspension tuned for a smooth, absorbent ride.", benefit: "Every journey, whether it's the daily grind or a 500-mile road trip, is supremely comfortable. Passengers frequently remark how quiet and roomy it is." },
+                        { point: "Robust & Refined V6 The Avalon's 3.5L V6 engine (~268 hp) provides confident acceleration with a whisper-quiet demeanor at cruising speeds.", benefit: "Need to merge into fast traffic? The Avalon does it with ease and grace, never feeling underpowered. This gives you power on demand without sacrificing the calm, isolated feel in the cabin." },
+                        { point: "High-End Features - The XLE trim came well-equipped: dual-zone climate control, heated leather seats, power sunroof, and push-button start.", benefit: "You enjoy many amenities of a luxury car for a fraction of the cost. In winter you'll love the heated seats, and year-round the sunroof adds a nice open-air ambiance." },
+                        { point: "Toyota Reliability & Value - The Avalon is a Toyota flagship sedan known for running trouble-free for extensive mileage, and maintenance is straightforward.", benefit: "You can own this premium sedan with minimal stress about repairs or costly upkeep. It also holds its value well because of that reputation." }
+                    ],
+                    starters: [
+                        "What do you currently drive, and what do you enjoy about it? What would you improve?",
+                        "Do you take a lot of long trips or spend significant time in your car each day?",
+                        "When you think about your next car, how important is longevity and resale value to you?"
+                    ]
+                },
+                {
+                    name: "2024 Toyota RAV4 Hybrid LE",
+                    snapshot: { stock: "P407", miles: "30,605", color: "Ice Cap", vin: "4T3MWRFV7RU155631" },
+                    valueProp: "A best-selling SUV goes green - the 2024 RAV4 Hybrid LE offers everything that's made the RAV4 popular (reliability, versatility, strong resale) and enhances it with significantly improved fuel efficiency and electric-assisted performance. It's an SUV that lets you save money on gas and reduce emissions without changing your driving habits.",
+                    customerProfile: "Environmentally conscious individuals or families who need a practical vehicle but don't want the range anxiety of a full EV. They could be current RAV4 or Camry owners looking to upgrade to hybrid. They want a vehicle that reflects their values of efficiency and sustainability, but also one that's proven and hassle-free.",
+                    sellingPoints: [
+                        { point: "Exceptional Fuel Economy - The RAV4 Hybrid achieves roughly 40 MPG combined, significantly higher than its gas-only counterpart.", benefit: "You'll cut your fuel bills almost in half compared to many other SUVs. Imagine going an entire week of commuting without needing to refuel." },
+                        { point: "Standard All-Wheel Drive Toyota's hybrid system includes an electric motor on the rear axle, giving electronic AWD on all RAV4 Hybrids.", benefit: "You get enhanced traction automatically—no heavy 4x4 transfer case or extra fuel drain, just seamless confidence on rainy, snowy, or gravel roads." },
+                        { point: "Smooth & Quiet Drive The hybrid powertrain often runs on electric mode at low speeds and the transition between EV and engine is very smooth.", benefit: "In city traffic or parking lot crawls, you'll notice how quiet and calm the ride is. It reduces stress and fatigue." },
+                        { point: "Toyota Safety Sense 2.5 - Comes standard with advanced safety: Pre-Collision System, Full-Speed Dynamic Radar Cruise Control, Lane Departure Alert with Steering Assist, and more.", benefit: "You have a co-pilot in every drive, significantly lowering the chance of collisions. The adaptive cruise can manage your speed and even brake to a stop, reducing fatigue." }
+                    ],
+                    starters: [
+                        "What currently costs you more - time or money - at the gas pump each week, and how would it feel to cut those trips in half?",
+                        "Have you driven a hybrid before? What are your thoughts or concerns about hybrid vehicles?",
+                        "What do you typically use your vehicle for, and do you encounter challenging weather or road conditions?"
+                    ]
+                },
+                {
+                    name: "2018 Tesla Model 3 Long Range Battery",
+                    snapshot: { stock: "P409", miles: "48,178", color: "Solid Black", vin: "5YJ3E1EB5JF182019" },
+                    valueProp: "A groundbreaking all-electric sports sedan that combines high-tech innovation with everyday practicality. The 2018 Tesla Model 3 Long Range offers an EPA range of roughly 310 miles on a single charge and thrilling acceleration, all wrapped in a sleek, minimalist design. It's not just a car; it's a statement about embracing the future of transportation.",
+                    customerProfile: "Tech-savvy individuals, early adopters, or professionals who appreciate innovation and want their vehicle to align with their values of sustainability. They likely have a home where they can install a charger and love the idea of waking up each day to a 'full tank' of electricity. They are environmentally conscious but also love the status and experience of driving something high-tech and quick.",
+                    sellingPoints: [
+                        { point: "Long Range & Supercharging - Approximately 310 miles of range, and compatibility with Tesla's nationwide Supercharger network.", benefit: "You can handle daily commuting by charging at home overnight, like a phone. For road trips, the Supercharger stops are strategically placed and quick; stretch your legs, grab a coffee, and you're ready to go." },
+                        { point: "Exhilarating Performance 0 to 60 mph in about 5.1 seconds, with instant torque from the electric motors.", benefit: "Every green light is an opportunity to feel a rush—the Model 3 launches with no lag, pushing you into your seat with sports-car-like enthusiasm. Merging and passing are effortless and silent." },
+                        { point: "Minimal Maintenance & Operating Cost No oil changes, no gasoline, far fewer moving parts.", benefit: "Owning the Model 3 is convenient and budget-friendly. Your 'fuel' (electricity) costs far less per mile than gas, and regenerative braking means brake pads last much longer." },
+                        { point: "Autopilot & Future-Proof Tech Equipped with Tesla's Autopilot hardware and receives frequent over-the-air software updates.", benefit: "Your car can literally get better over time. Autopilot on the highway reduces fatigue by assisting with steering and speed, especially on long road trips or in stop-and-go traffic." }
+                    ],
+                    starters: [
+                        "Have you ever ridden in or driven an electric car before? What was your impression?",
+                        "What does your daily commute or driving routine look like? And how often do you take longer trips?",
+                        "What do you enjoy most about the car you're driving now, and what would you change if you could?"
+                    ]
+                },
+                {
+                    name: "2017 Kia Rio LX",
+                    snapshot: { stock: "P408", miles: "38,910", color: "Bright Silver", vin: "KNADM4A31H6106677" },
+                    valueProp: "A budget-friendly compact car that is reliable, efficient, and surprisingly roomy for its size. The 2017 Kia Rio LX is all about delivering maximum value—it gets you where you need to go with minimal fuss and frugal fuel consumption. It's transportation made sensible.",
+                    customerProfile: "Students, young professionals on a budget, or anyone looking for an economical second car. This customer prioritizes cost of ownership—both the purchase price and ongoing expenses like fuel and maintenance. They want something with a good warranty or reliability reputation for peace of mind.",
+                    sellingPoints: [
+                        { point: "Excellent Fuel Efficiency - The Rio's 1.6L engine delivers around 27 MPG city / 36 MPG highway.", benefit: "You'll spend very little on gas, which is perfect for tight budgets or long days of errand-running. It keeps one of the biggest ongoing car expenses very low." },
+                        { point: "Low Maintenance Costs - Kias are known for affordable parts and straightforward maintenance. The powertrain warranty may still be active.", benefit: "You can drive with confidence knowing that routine things like oil changes and filters are inexpensive. That means predictable, low-cost upkeep—no expensive surprises." },
+                        { point: "Compact & Easy to Maneuver The Rio's small footprint and tight turning radius make it extremely nimble in crowded areas.", benefit: "If you frequently navigate city streets or campus roads, this car will slip through traffic and slot into parking spaces with ease. It reduces the stress of driving for newer drivers." },
+                        { point: "Modern Essentials - The LX trim includes air conditioning, satellite radio capability, USB/Aux inputs, and steering wheel audio controls.", benefit: "You've got all the crucial comforts. Listen to your own playlists, keep comfortable in summer heat, and trust that the car's safety tech is watching out for you on slick roads." }
+                    ],
+                    starters: [
+                        "Is affordability the main factor for you? Let's talk about the costs you're looking to reduce.",
+                        "Who will be the primary driver of this car, and what will the typical drives look like?",
+                        "How long do you typically hold onto a vehicle? And do warranties factor into your decision?"
+                    ]
+                },
+                {
+                    name: "2015 Hyundai Sonata 2.4L Limited",
+                    snapshot: { stock: "724A", miles: "121,638", color: "Shale Gray Metallic", vin: "5NPE34AF9FH217971" },
+                    valueProp: "A midsize sedan that offers a luxury feel without the luxury price tag. The 2015 Hyundai Sonata Limited pampers you with features like leather seating, advanced tech, and a serene ride, all while delivering the solid value and dependability Hyundai is known for. It's about getting more for your money—more space, more features, more warranty.",
+                    customerProfile: "Professionals or small families who appreciate the finer things but are also cost-conscious. This might be someone cross-shopping a used Camry or Accord, but noticing the Sonata Limited gives them extra bells and whistles. They value reliability and might have an eye on warranty coverage.",
+                    sellingPoints: [
+                        { point: "Premium Features Suite - The Limited trim comes loaded: leather upholstery, heated front and rear seats, dual-zone automatic climate control, and a panoramic sunroof.", benefit: "Every drive is a comfortable, first-class experience for you and your passengers. These are the kind of luxury touches that reduce fatigue and increase enjoyment on both short trips and long hauls." },
+                        { point: "Advanced Tech & Safety Equipped with a user-friendly 8-inch touchscreen navigation system, Infinity premium audio, and safety features like blind-spot detection.", benefit: "The Sonata Limited keeps you connected and protected. Navigation guidance is easy to follow, while the premium audio offers crisp sound for your favorite music or podcasts." },
+                        { point: "Refined Ride & Spacious Cabin - The Sonata was redesigned in 2015 for a quieter, more refined ride. It's very quiet at highway speeds and the rear legroom is among the best in class.", benefit: "On long drives, you'll notice how conversation is easy without raising voices. Passengers can stretch out in the back comfortably, so if you have growing teenagers, everyone's happy." },
+                        { point: "Smooth & Efficient Performance - The 2.4L 4-cylinder engine (~185 hp) provides ample, smooth power and achieves around 25 MPG city / 36 MPG highway.", benefit: "You get a nice balance of pep and fuel economy. Acceleration is strong enough to merge confidently and its great gas mileage means fewer stops on long trips and savings every week at the pump." }
+                    ],
+                    starters: [
+                        "What features are you absolutely looking for in your next car? Anything you wish your current car had?",
+                        "Do you do a lot of driving with family or coworkers? How important is passenger comfort and space for you?",
+                        "What are your thoughts on value versus luxury? Are you looking for a luxury badge, or the luxury experience?"
+                    ]
+                }
+            ];
+
+            // --- DOM Elements ---
+            const vehicleGrid = document.getElementById('vehicle-grid');
+            const searchInput = document.getElementById('searchInput');
+            const noResults = document.getElementById('no-results');
+            const modal = document.getElementById('vehicle-modal');
+            const modalContent = document.getElementById('modal-content');
+            const modalClose = document.getElementById('modal-close');
+
+            // --- Render Vehicle Cards ---
+            function renderVehicles(vehiclesToShow) {
+                vehicleGrid.innerHTML = '';
+                if (vehiclesToShow.length === 0) {
+                    noResults.classList.remove('hidden');
+                    return;
+                }
+                noResults.classList.add('hidden');
+                vehiclesToShow.forEach((vehicle, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-800 rounded-lg p-6 hover:bg-slate-700 transition-colors cursor-pointer scroll-animate';
+                    card.innerHTML = `
+                        <h3 class="text-lg font-semibold text-white mb-2">${vehicle.name}</h3>
+                        <p class="text-sm text-slate-400">Stock: ${vehicle.snapshot.stock} | Miles: ${vehicle.snapshot.miles} | Color: ${vehicle.snapshot.color}</p>
+                    `;
+                    card.addEventListener('click', () => showVehicleDetails(vehicle));
+                    vehicleGrid.appendChild(card);
+                    // Staggered animation for cards
+                    setTimeout(() => card.classList.add('is-visible'), index * 100);
+                });
+            }
+
+            // --- Show Vehicle Details in Modal ---
+            function showVehicleDetails(vehicle) {
+                modalContent.innerHTML = `
+                    <span id="modal-close" class="modal-close">&times;</span>
+                    <h2 class="text-2xl font-bold text-white mb-4">${vehicle.name}</h2>
+                    <div class="text-sm text-slate-400 mb-4">
+                        <p><strong>Stock:</strong> ${vehicle.snapshot.stock}</p>
+                        <p><strong>Miles:</strong> ${vehicle.snapshot.miles}</p>
+                        <p><strong>Color:</strong> ${vehicle.snapshot.color}</p>
+                        <p><strong>VIN:</strong> ${vehicle.snapshot.vin}</p>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Value Proposition</h3>
+                    <p class="text-slate-400 mb-4">${vehicle.valueProp}</p>
+                    <h3 class="text-lg font-semibold text-white mb-2">Customer Profile</h3>
+                    <p class="text-slate-400 mb-4">${vehicle.customerProfile}</p>
+                    <h3 class="text-lg font-semibold text-white mb-2">Key Selling Points</h3>
+                    <table class="focus-sheet-table">
+                        <thead>
+                            <tr>
+                                <th>Selling Point</th>
+                                <th>Customer Benefit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${vehicle.sellingPoints.map(point => `
+                                <tr>
+                                    <td>${point.point}</td>
+                                    <td>${point.benefit}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <h3 class="text-lg font-semibold text-white mt-6 mb-2">Conversation Starters</h3>
+                    <ul class="list-disc list-inside text-slate-400">
+                        ${vehicle.starters.map(starter => `<li>${starter}</li>`).join('')}
+                    </ul>
+                `;
+                modal.classList.add('is-visible');
+                // Reattach close event listener
+                document.getElementById('modal-close').addEventListener('click', () => {
+                    modal.classList.remove('is-visible');
+                });
+            }
+
+            // --- Search Functionality ---
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                const filteredVehicles = vehicles.filter(vehicle =>
+                    vehicle.name.toLowerCase().includes(query) ||
+                    vehicle.snapshot.stock.toLowerCase().includes(query) ||
+                    vehicle.snapshot.color.toLowerCase().includes(query) ||
+                    vehicle.snapshot.vin.toLowerCase().includes(query)
+                );
+                renderVehicles(filteredVehicles);
+            });
+
+            // --- Modal Close Functionality ---
+            modalClose.addEventListener('click', () => {
+                modal.classList.remove('is-visible');
+            });
+
+            // --- Scroll Animation for Sections ---
+            const scrollElements = document.querySelectorAll('.scroll-animate');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            scrollElements.forEach(el => observer.observe(el));
+
+            // --- Initial Render ---
+            renderVehicles(vehicles);
+        });
+    </script>
+</body>
+</html>
