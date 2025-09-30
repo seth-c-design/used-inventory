@@ -114,7 +114,6 @@
 </head>
 <body class="bg-slate-900 text-slate-300">
 
-    <!-- Header Navigation -->
     <header class="bg-slate-900/70 backdrop-blur-lg sticky top-0 z-50 border-b border-slate-800">
         <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
             <h1 class="text-xl font-bold text-white">Strategic Sales Guide</h1>
@@ -125,10 +124,8 @@
         </nav>
     </header>
 
-    <!-- Main Content -->
     <main>
         
-        <!-- Part 1: Strategic Overview -->
         <section id="overview" class="container mx-auto px-6 py-20 md:py-28">
             <div class="max-w-4xl mx-auto">
                 <div class="scroll-animate">
@@ -155,7 +152,6 @@
             </div>
         </section>
 
-        <!-- Part 2: Interactive Inventory Tool -->
         <section id="inventory" class="py-20 md:py-28 bg-slate-950/50">
             <div class="container mx-auto px-6">
                 <div class="text-center mb-12 scroll-animate">
@@ -163,15 +159,12 @@
                     <p class="text-lg text-slate-400 mt-4 max-w-3xl mx-auto">Instantly search and filter the entire sales-ready inventory. Click on any vehicle to access its detailed Sales Focus Sheet.</p>
                 </div>
                 
-                <!-- Search and Filter Controls -->
                 <div class="mb-8 max-w-lg mx-auto scroll-animate">
                     <input type="text" id="searchInput" placeholder="Search by make, model, or keyword..." class="w-full px-4 py-3 bg-slate-800 text-white border border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-shadow">
                 </div>
 
-                <!-- Vehicle Grid -->
                 <div id="vehicle-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                    <!-- Vehicle cards will be injected here by JavaScript -->
-                </div>
+                    </div>
                 <div id="no-results" class="text-center text-slate-400 py-12 hidden">
                     <h3 class="text-xl font-semibold">No vehicles found.</h3>
                     <p>Try adjusting your search terms.</p>
@@ -181,15 +174,12 @@
 
     </main>
 
-    <!-- Modal for Vehicle Details -->
     <div id="vehicle-modal" class="modal">
         <div id="modal-content" class="modal-content">
             <span id="modal-close" class="modal-close">&times;</span>
-            <!-- Vehicle details will be injected here -->
-        </div>
+            </div>
     </div>
 
-    <!-- Footer -->
     <footer class="container mx-auto px-6 py-12 text-center text-slate-500 text-sm">
         <p>Internal Sales Resource. © 2025. All Rights Reserved.</p>
     </footer>
@@ -325,7 +315,7 @@
                     valueProp: "Offers a significant portion of the top-tier Calligraphy's luxury and technology, including available 8-passenger seating and premium convenience features, making it the smartest buy in the Palisade lineup for value-conscious families.",
                     customerProfile: "The savvy family buyer (30s-40s) who has done their research. They want a three-row SUV that feels premium and is packed with modern technology but are focused on getting the best possible value for their money.",
                     sellingPoints: [
-                        { point: "The Smart-Buy Trim: The SEL offers the best blend of features and price, including heated front seats, a power driver's seat, and the option for second-row captain's chairs or an 8-passenger bench.", benefit: "The SEL is the sweet spot of the Palisade lineup. You get the most desirable comfort and convenience features that families want, without paying the premium for the absolute top-of-the-line model." },
+                        { point: "The Smart-Buy Trim: The SEL offers the best blend of features and price, including heated front seats, a power driver's seat, and the option for second-row captain's chairs or an 8-passenger bench.", benefit: "The SEL is the sweet spot of the Palisade lineup. You get the most desirable comfort and convenience features that families want, withoutpaying the premium for the absolute top-of-the-line model." },
                         { point: "Smooth V6 Power: The standard 291-hp 3.8L V6 engine provides smooth and confident acceleration, paired with a refined 8-speed automatic transmission.", benefit: "You'll have plenty of power for confident highway merging, even with a full car. The V6 is known for being incredibly smooth and quiet, adding to the overall premium feel." },
                         { point: "Standard Advanced Safety: Comes equipped with a host of Hyundai SmartSense features, including Forward Collision-Avoidance Assist, Blind-Spot Collision-Avoidance Assist, and Lane Keeping Assist.", benefit: "Hyundai makes safety a priority, not an expensive option. This vehicle comes standard with an entire suite of advanced safety technologies to help protect your most precious cargo." },
                         { point: "Upscale and Spacious Cabin: The interior design and materials feel a class above, and there is ample space for adults in the first and second rows, with a usable third row for kids.", benefit: "This is a vehicle your whole family will be comfortable in. The cabin is spacious and has a high-quality feel, making every trip, whether short or long, a pleasant experience." }
@@ -620,7 +610,7 @@
                         { point: "Excellent Value: Combines good fuel economy with a low purchase price and a solid set of features for the money.", benefit: "This is a smart and economical choice that gives you a fun, comfortable, and well-equipped car without a high price tag or expensive fill-ups." }
                     ],
                     starters: [
-                        "Are you looking for a car that's not just a boring appliance, but something you'll actually enjoy driving every day?",
+                        "Do you find that most cars you've driven feel a bit boring? Are you looking for something that's more engaging and fun?",
                         "How important is a quiet and comfortable ride to you, even in a smaller, more efficient car?",
                         "Would you find it useful to control your phone and music just by using your voice?"
                     ]
@@ -1034,6 +1024,546 @@
                         "Do you do a lot of driving with family or coworkers? How important is passenger comfort and space for you?",
                         "What are your thoughts on value versus luxury? Are you looking for a luxury badge, or the luxury experience?"
                     ]
+                },
+                {
+                    name: "2024 Volkswagen Tiguan Wolfsburg Edition",
+                    snapshot: { stock: "P398", miles: "35,121", color: "Platinum Gray Metallic", vin: "3VV2B7AXXRM030156" },
+                    valueProp: "A refined and versatile compact SUV that brings together European driving dynamics with family-friendly practicality. The Tiguan Wolfsburg Edition offers high-quality interior and advanced tech in a special edition package, with unique styling and features for added value.",
+                    customerProfile: "Busy professionals or young families who need a reliable daily driver that's easy to maneuver in the city, yet spacious enough for road trips, kids, and cargo. This customer appreciates German build quality and a touch of luxury, valuing features like a crisp digital dashboard and safety systems.",
+                    sellingPoints: [
+                        { point: "Turbocharged Efficiency – The Tiguan’s 2.0L TSI turbo engine provides lively acceleration when merging or passing, while still returning good fuel economy.", benefit: "You’ll enjoy a responsive, fun drive day-to-day without overpaying at the pump – a great balance of pep and efficiency for your commute." },
+                        { point: "Wolfsburg Special Features – Unique badging, 19-inch wheels, leather seating, and panoramic sunroof.", benefit: "The special edition adds premium touches that make the cabin feel upscale and the exterior stand out." },
+                        { point: "Advanced Safety Suite – Equipped with VW’s IQ.DRIVE driver aids, including adaptive cruise control, lane-keeping system, blind spot monitor, and automatic emergency braking.", benefit: "Whether you’re on a long highway journey or a hectic school run, the Tiguan is actively looking out for you, reducing stress and helping to prevent accidents – keeping your family and investment safe." },
+                        { point: "Flexible Seating and Cargo – Optional third-row seating and 65.3 cu ft of cargo space with seats folded.", benefit: "Adapt to your needs, whether carrying passengers or loading up for a trip." },
+                        { point: "4MOTION® All-Wheel Drive – Intelligent AWD system for better traction.", benefit: "Confident handling in rain, snow, or off-road paths, making it versatile for all conditions." }
+                    ],
+                    starters: [
+                        "Have you owned a Volkswagen before, or what do you know about German-engineered cars?",
+                        "Do you see yourself using additional seating or cargo space often?",
+                        "What are your daily commutes and weekend drives like?"
+                    ]
+                },
+                {
+                    name: "2022 Kia Sportage LX",
+                    snapshot: { stock: "P399", miles: "80,180", color: "Snow White Pearl", vin: "KNDPM3AC9N7971364" },
+                    valueProp: "A compact SUV that offers a blend of style, comfort, and technology with excellent value. The 2022 Kia Sportage LX provides a smooth ride, spacious interior, and advanced safety features, making it an ideal choice for daily driving and family adventures.",
+                    customerProfile: "Young families or individuals seeking a reliable and affordable SUV with modern features. They prioritize safety, comfort, and fuel efficiency for urban and suburban use.",
+                    sellingPoints: [
+                        { point: "Efficient Engine – The 2.4L engine delivers 181 hp with good fuel economy.", benefit: "Provides a balance of power and efficiency for daily commuting and longer trips, saving you money on fuel." },
+                        { point: "Spacious Cabin – Roomy interior with 30.7 cu ft cargo space, expandable to 60.1 cu ft.", benefit: "Comfortable for passengers and versatile for cargo, perfect for family outings or shopping trips." },
+                        { point: "Advanced Safety – Kia Drive Wise features including forward collision avoidance and lane keeping assist.", benefit: "Enhances safety with proactive systems that help prevent accidents, giving peace of mind." },
+                        { point: "User-Friendly Tech – 8-inch touchscreen with Apple CarPlay and Android Auto.", benefit: "Seamless connectivity for navigation, music, and calls, keeping you entertained and connected." },
+                        { point: "Strong Warranty – Kia's 10-year/100,000-mile powertrain warranty.", benefit: "Offers long-term peace of mind and low ownership costs." }
+                    ],
+                    starters: [
+                        "What features are most important to you in an SUV?",
+                        "How do you use your vehicle on a daily basis?",
+                        "Are you concerned about fuel efficiency and safety in your next vehicle?"
+                    ]
+                },
+                {
+                    name: "2020 Chevrolet Sonic LT",
+                    snapshot: { stock: "P401", miles: "67,410", color: "Summit White", vin: "1G1JG6SB9L4112545" },
+                    valueProp: "A fun and affordable subcompact hatchback that offers surprising space, good fuel efficiency, and modern tech, making it a great choice for city dwellers and budget-conscious buyers.",
+                    customerProfile: "Young drivers, students, or urban commuters who need an economical and easy-to-park vehicle. They value reliability, efficiency, and connectivity without high costs.",
+                    sellingPoints: [
+                        { point: "Efficient Powertrain – 1.4L turbo engine with 138 hp and up to 38 MPG highway.", benefit: "Peppy performance in city traffic with excellent fuel savings for daily commutes." },
+                        { point: "Compact Yet Spacious – Hatchback design with 47.7 cu ft cargo space with seats folded.", benefit: "Easy to park in tight spaces while providing versatile storage for groceries or gear." },
+                        { point: "Tech Features – 7-inch touchscreen with Apple CarPlay and Android Auto.", benefit: "Stay connected with your smartphone for navigation and entertainment on the go." },
+                        { point: "Safety Equipment – 10 airbags, rearview camera, and available forward collision alert.", benefit: "Provides peace of mind with comprehensive safety features in a small package." },
+                        { point: "Affordable Ownership – Low purchase price and maintenance costs.", benefit: "Ideal for budget buyers seeking a reliable daily driver without breaking the bank." }
+                    ],
+                    starters: [
+                        "What do you look for in a small car for city driving?",
+                        "How important is fuel efficiency for your daily commute?",
+                        "Do you need a vehicle that's easy to park but still has room for cargo?"
+                    ]
+                },
+                {
+                    name: "2019 Buick Encore Essence",
+                    snapshot: { stock: "P400", miles: "104,803", color: "Summit White", vin: "KL4CJCSM3KB887798" },
+                    valueProp: "A compact luxury crossover that offers premium features, a comfortable ride, and Buick's signature quiet cabin, providing an upscale experience in a small, easy-to-maneuver package.",
+                    customerProfile: "Urban professionals or retirees who want a small SUV with luxury touches and easy parking. They prioritize comfort, quietness, and premium features in a compact form.",
+                    sellingPoints: [
+                        { point: "Premium Interior – Leather-appointed seats, heated front seats, and quiet tuning technology.", benefit: "Enjoy a luxurious and serene cabin that blocks out noise for a relaxing drive." },
+                        { point: "Compact Size – Easy to park and maneuver in city traffic.", benefit: "Perfect for urban living, fitting into tight spaces while providing SUV versatility." },
+                        { point: "Efficient Engine – 1.4L turbo with up to 33 MPG highway.", benefit: "Good fuel economy for daily commuting, saving money on gas." },
+                        { point: "Advanced Safety – Features like forward collision alert and lane departure warning.", benefit: "Enhances safety with proactive alerts to help avoid accidents." },
+                        { point: "Tech Amenities – Bose audio, 8-inch touchscreen with Apple CarPlay.", benefit: "Premium sound and connectivity for an enjoyable driving experience." }
+                    ],
+                    starters: [
+                        "Are you looking for a small SUV with luxury features?",
+                        "How important is a quiet and comfortable ride to you?",
+                        "Do you need a vehicle that's easy to park in the city?"
+                    ]
+                },
+                {
+                    name: "2015 Nissan LEAF SL",
+                    snapshot: { stock: "P397", miles: "45,282", color: "Brilliant Silver", vin: "1N4AZ0CP1FC317625" },
+                    valueProp: "An all-electric hatchback that offers zero-emission driving, low operating costs, and a quiet, smooth ride, making it an ideal choice for eco-conscious commuters with access to charging.",
+                    customerProfile: "Environmentally aware individuals or families with short daily commutes who have home charging. They value sustainability, low fuel costs, and the novelty of electric driving.",
+                    sellingPoints: [
+                        { point: "All-Electric Range – Up to 84 miles on a charge (EPA estimate for 2015).", benefit: "Perfect for daily commuting without using gas, saving money and reducing emissions." },
+                        { point: "Quiet and Smooth Ride – Electric motor provides instant torque and silent operation.", benefit: "Enjoy a serene driving experience without engine noise or vibration." },
+                        { point: "Low Operating Costs – No gas, low maintenance (no oil changes).", benefit: "Significantly lower 'fuel' and upkeep costs compared to gas cars." },
+                        { point: "SL Trim Features – Leather seats, heated steering wheel, Bose audio, 360-degree camera.", benefit: "Premium comforts and tech in an affordable EV package." },
+                        { point: "Eco-Friendly – Zero tailpipe emissions, qualifies for HOV lane access in some states.", benefit: "Feel good about reducing your carbon footprint while enjoying perks like carpool lane use." }
+                    ],
+                    starters: [
+                        "Have you considered going electric for your next vehicle?",
+                        "What is your daily commute like, and do you have access to charging?",
+                        "How important is reducing your environmental impact to you?"
+                    ]
+                },
+                {
+                    name: "2023 Hyundai Santa Fe SEL",
+                    snapshot: { stock: "531A", miles: "34,851", color: "Hampton Gray", vin: "5NMS24AJ4PH625545" },
+                    valueProp: "A midsize SUV that offers a perfect blend of style, comfort, and technology with excellent value. The 2023 Hyundai Santa Fe SEL provides advanced safety features, a spacious interior, and efficient performance, making it an ideal choice for families and professionals.",
+                    customerProfile: "Modern families or individuals who want a reliable and feature-rich SUV without the premium price. They prioritize safety, comfort, and connectivity for daily use and road trips.",
+                    sellingPoints: [
+                        { point: "Efficient Powertrain – 2.5L engine with 191 hp and up to 28 MPG highway.", benefit: "Provides good power for daily driving while maintaining excellent fuel efficiency." },
+                        { point: "Spacious Interior – Room for 5 with 36.4 cu ft cargo, expandable to 72.1 cu ft.", benefit: "Comfortable for passengers and versatile for cargo, perfect for family trips." },
+                        { point: "Hyundai SmartSense – Advanced safety suite including forward collision avoidance.", benefit: "Enhances safety with proactive systems that help prevent accidents." },
+                        { point: "Tech Features – 8-inch touchscreen with wireless Apple CarPlay/Android Auto.", benefit: "Seamless connectivity for navigation and entertainment." },
+                        { point: "Strong Warranty – 10-year/100,000-mile powertrain coverage.", benefit: "Offers peace of mind with industry-leading warranty." }
+                    ],
+                    starters: [
+                        "What features are most important to you in a midsize SUV?",
+                        "How do you use your vehicle for family or work?",
+                        "Are safety and efficiency key priorities for you?"
+                    ]
+                },
+                {
+                    name: "2015 Chrysler 200 Limited",
+                    snapshot: { stock: "690B", miles: "140,693", color: "Granite Crystal Metallic Clearcoat", vin: "1C3CCCAB0FN596586" },
+                    valueProp: "A stylish midsize sedan that offers a comfortable ride, modern features, and good value, with a refined interior and efficient performance for daily driving.",
+                    customerProfile: "Budget-conscious individuals or families seeking a reliable sedan with contemporary styling and comfort. They prioritize affordability, comfort, and modern amenities.",
+                    sellingPoints: [
+                        { point: "Efficient Engine – 2.4L 4-cylinder with 184 hp and up to 36 MPG highway.", benefit: "Good balance of power and fuel efficiency for commuting." },
+                        { point: "Comfortable Interior – Spacious cabin with quality materials and available heated seats.", benefit: "Provides a pleasant driving environment for daily use." },
+                        { point: "Uconnect System – 5-inch touchscreen with Bluetooth and voice command.", benefit: "Easy connectivity for calls and music." },
+                        { point: "Safety Features – Electronic stability control, multiple airbags.", benefit: "Offers good protection for peace of mind." },
+                        { point: "Affordable Ownership – Low price and maintenance costs.", benefit: "Ideal for those on a budget seeking a stylish sedan." }
+                    ],
+                    starters: [
+                        "What do you look for in a midsize sedan?",
+                        "How important is fuel efficiency to you?",
+                        "Are you looking for a comfortable and stylish daily driver?"
+                    ]
+                },
+                {
+                    name: "2022 Kia Seltos Nightfall",
+                    snapshot: { stock: "507A", miles: "19,610", color: "Steel Gray", vin: "KNDEUCA26N7245055" },
+                    valueProp: "A compact SUV with bold styling, all-wheel drive capability, and modern tech, the Nightfall edition adds unique dark accents for a sporty look, making it perfect for urban adventurers seeking style and versatility.",
+                    customerProfile: "Young professionals or couples who want a stylish and capable SUV for city life and occasional adventures. They value unique design, technology, and all-weather capability.",
+                    sellingPoints: [
+                        { point: "Turbocharged Engine – 1.6L turbo with 175 hp for spirited performance.", benefit: "Provides quick acceleration and fun driving dynamics." },
+                        { point: "All-Wheel Drive – Dynamic AWD system for better traction.", benefit: "Confident handling in various conditions, from rain to light off-road." },
+                        { point: "Nightfall Styling – Blacked-out grille, wheels, and accents.", benefit: "Distinctive, aggressive look that stands out." },
+                        { point: "Tech Features – 10.25-inch touchscreen with navigation, Apple CarPlay.", benefit: "Advanced connectivity and entertainment options." },
+                        { point: "Safety Suite – Forward collision avoidance, lane keeping assist.", benefit: "Enhances safety with proactive driver aids." }
+                    ],
+                    starters: [
+                        "What attracts you to the Nightfall edition's styling?",
+                        "Do you need all-wheel drive for your driving conditions?",
+                        "How important is technology in your vehicle?"
+                    ]
+                },
+                {
+                    name: "2021 Ford Escape SEL",
+                    snapshot: { stock: "P382", miles: "55,048", color: "Bronze Fire Metallic", vin: "1FMCU9H64MUA63966" },
+                    valueProp: "A compact SUV that offers a blend of efficiency, comfort, and technology, with a stylish design and versatile interior for daily use and adventures.",
+                    customerProfile: "Families or individuals seeking a practical and efficient SUV with modern features. They prioritize comfort, safety, and fuel economy for commuting and trips.",
+                    sellingPoints: [
+                        { point: "Efficient Powertrain – Hybrid option available for up to 37 MPG combined.", benefit: "Saves money on fuel while providing smooth performance." },
+                        { point: "Comfortable Interior – Spacious cabin with available heated seats and dual-zone climate.", benefit: "Provides a comfortable ride for all passengers." },
+                        { point: "Advanced Tech – SYNC 3 system with 8-inch touchscreen and voice navigation.", benefit: "Easy connectivity and control for entertainment and navigation." },
+                        { point: "Safety Features – Ford Co-Pilot360 with blind spot monitoring and lane keeping.", benefit: "Enhances safety with driver-assist technologies." },
+                        { point: "Versatile Cargo – Sliding second-row seats for flexible space.", benefit: "Adaptable for passengers or cargo as needed." }
+                    ],
+                    starters: [
+                        "What type of powertrain are you interested in - gas or hybrid?",
+                        "How important is interior comfort for your daily drive?",
+                        "Do you value advanced safety features in a vehicle?"
+                    ]
+                },
+                {
+                    name: "2020 Ford Ecosport Titanium",
+                    snapshot: { stock: "P383", miles: "76,349", color: "Moondust Silver Metallic", vin: "MAJ6S3KL8LC354211" },
+                    valueProp: "A subcompact SUV that offers urban-friendly size, good fuel efficiency, and premium features in the Titanium trim, making it ideal for city driving with a touch of luxury.",
+                    customerProfile: "Urban dwellers or first-time buyers who need a small, efficient SUV with modern amenities. They prioritize easy parking, fuel savings, and comfort in a compact package.",
+                    sellingPoints: [
+                        { point: "Compact Design – Easy to park and maneuver in tight spaces.", benefit: "Perfect for city living and navigating crowded streets." },
+                        { point: "Efficient Engine – 2.0L with up to 29 MPG highway.", benefit: "Good fuel economy for daily commuting and cost savings." },
+                        { point: "Premium Titanium Features – Leather seats, moonroof, Bang & Olufsen audio.", benefit: "Upscale interior and tech for a luxurious feel." },
+                        { point: "All-Wheel Drive – Available AWD for better traction.", benefit: "Confident driving in various weather conditions." },
+                        { point: "Tech Suite – 8-inch touchscreen with SYNC 3, navigation.", benefit: "Seamless connectivity and entertainment." }
+                    ],
+                    starters: [
+                        "Are you looking for a small SUV that's easy to park in the city?",
+                        "How important is fuel efficiency for your daily drive?",
+                        "Do you want premium features in a compact vehicle?"
+                    ]
+                },
+                {
+                    name: "2020 Mercedes-Benz GLA 250",
+                    snapshot: { stock: "P371", miles: "63,294", color: "Polar White", vin: "WDCTG4EB3LJ688398" },
+                    valueProp: "A luxury compact crossover that offers Mercedes-Benz prestige, a refined interior, and agile handling, providing an entry into the brand with versatility and style.",
+                    customerProfile: "Professionals or small families who want luxury branding in a compact SUV. They value premium materials, advanced tech, and the status of the Mercedes badge.",
+                    sellingPoints: [
+                        { point: "Luxury Interior – Premium materials, comfortable seats, and MBUX infotainment.", benefit: "Enjoy a high-end cabin with intuitive tech and comfort." },
+                        { point: "Agile Handling – Compact size with responsive steering.", benefit: "Fun to drive and easy to maneuver in urban settings." },
+                        { point: "Efficient Engine – 2.0L turbo with 221 hp and up to 34 MPG highway.", benefit: "Powerful performance with good fuel economy." },
+                        { point: "Safety Features – Active brake assist, attention assist.", benefit: "Advanced systems for enhanced safety." },
+                        { point: "Versatile Cargo – 50.5 cu ft with seats folded.", benefit: "Practical for daily use and weekend trips." }
+                    ],
+                    starters: [
+                        "What attracts you to the Mercedes-Benz brand?",
+                        "How important is a premium interior to you?",
+                        "Do you need a compact luxury SUV for city driving?"
+                    ]
+                },
+                {
+                    name: "2022 BMW iX xDrive50",
+                    snapshot: { stock: "P344", miles: "30,834", color: "Black Sapphire Metallic", vin: "WB523CF0XNCK44572" },
+                    valueProp: "A luxury all-electric SUV that offers advanced technology, spacious interior, and powerful performance, representing BMW's commitment to sustainable mobility with premium features.",
+                    customerProfile: "Tech-savvy luxury buyers who want an EV with high performance and premium amenities. They value innovation, sustainability, and the BMW driving experience.",
+                    sellingPoints: [
+                        { point: "All-Electric Range – Up to 324 miles on a charge.", benefit: "Long range for daily use and trips without range anxiety." },
+                        { point: "Dual Electric Motors – 516 hp with all-wheel drive.", benefit: "Thrilling acceleration and handling with zero emissions." },
+                        { point: "Luxury Interior – Spacious cabin with premium materials and panoramic sky lounge roof.", benefit: "First-class comfort and ambiance for all passengers." },
+                        { point: "Advanced Tech – iDrive 8 system, 5G connectivity, augmented reality navigation.", benefit: "Cutting-edge features for connectivity and convenience." },
+                        { point: "Safety Suite – Active driving assistant pro, parking assistant.", benefit: "Enhanced safety with semi-autonomous driving aids." }
+                    ],
+                    starters: [
+                        "Are you interested in going all-electric with luxury performance?",
+                        "How important is range and charging in an EV for you?",
+                        "What luxury features are you looking for in an SUV?"
+                    ]
+                },
+                {
+                    name: "2024 Volkswagen Tiguan Wolfsburg Edition",
+                    snapshot: { stock: "P341", miles: "23,620", color: "Platinum Gray Metallic", vin: "3VV2B7AX4RM030878" },
+                    valueProp: "A special edition compact SUV that offers unique styling, premium features, and European driving dynamics, providing excellent value for style-conscious buyers seeking versatility and reliability.",
+                    customerProfile: "Families or individuals who want a stylish SUV with German engineering. They appreciate exclusive features and value safety and comfort for daily use.",
+                    sellingPoints: [
+                        { point: "Unique Wolfsburg Styling – Special badges, 19-inch wheels, and interior accents.", benefit: "Distinctive look that adds exclusivity and style." },
+                        { point: "Turbo Engine – 2.0L TSI with 184 hp.", benefit: "Responsive performance with good efficiency." },
+                        { point: "Premium Interior – Leather seats, heated front seats, digital cockpit.", benefit: "Upscale comfort and tech for an enjoyable drive." },
+                        { point: "Safety Features – IQ.DRIVE suite with adaptive cruise and lane assist.", benefit: "Advanced aids for safer driving." },
+                        { point: "Versatile Space – Optional third row and 73.4 cu ft cargo.", benefit: "Flexible for passengers or cargo." }
+                    ],
+                    starters: [
+                        "What do you like about the Wolfsburg Edition's unique features?",
+                        "How important is German engineering to you?",
+                        "Do you need flexibility for family or cargo?"
+                    ]
+                },
+                {
+                    name: "2022 Nissan Murano S",
+                    snapshot: { stock: "P314", miles: "61,774", color: "Magnetic Black Pearl", vin: "5N1AZ2AJ6NC122506" },
+                    valueProp: "A midsize crossover that offers distinctive styling, a comfortable ride, and premium features, providing a unique alternative in the segment with Nissan reliability.",
+                    customerProfile: "Individuals or couples who want a stylish and comfortable SUV for daily use and trips. They value unique design and comfort over off-road capability.",
+                    sellingPoints: [
+                        { point: "Distinctive Design – Bold V-motion grille and boomerang lights.", benefit: "Stands out with a premium, futuristic look." },
+                        { point: "Comfortable Ride – Smooth suspension and quiet cabin.", benefit: "Relaxing for long drives and daily commuting." },
+                        { point: "Spacious Interior – Room for 5 with 32.1 cu ft cargo, expandable to 67 cu ft.", benefit: "Versatile for passengers and gear." },
+                        { point: "Tech Features – 8-inch touchscreen with Apple CarPlay/Android Auto.", benefit: "Easy connectivity for entertainment." },
+                        { point: "Safety Shield 360 – Automatic emergency braking, blind spot warning.", benefit: "Enhanced safety for peace of mind." }
+                    ],
+                    starters: [
+                        "What do you think of the Murano's unique styling?",
+                        "How important is a comfortable ride for you?",
+                        "Do you need a spacious interior for your lifestyle?"
+                    ]
+                },
+                {
+                    name: "2019 Chrysler 300S 300S",
+                    snapshot: { stock: "P305", miles: "73,575", color: "Velvet Red Pearlcoat", vin: "2C3CCABG9KH656012" },
+                    valueProp: "A full-size sedan that offers bold American styling, powerful performance, and a spacious interior, providing a comfortable and commanding driving experience at an affordable price.",
+                    customerProfile: "Individuals who appreciate classic American muscle in a sedan form. They value style, power, and comfort for daily driving and long trips.",
+                    sellingPoints: [
+                        { point: "Powerful V6 Engine – 3.6L with 300 hp.", benefit: "Strong acceleration and confident highway passing." },
+                        { point: "Sporty Styling – Blacked-out accents and 20-inch wheels.", benefit: "Aggressive look that stands out." },
+                        { point: "Spacious Cabin – Roomy seats and large trunk.", benefit: "Comfortable for passengers and cargo." },
+                        { point: "Uconnect System – 8.4-inch touchscreen with navigation.", benefit: "Intuitive tech for connectivity." },
+                        { point: "Safety Features – Blind spot monitoring, rear cross path detection.", benefit: "Added protection for safe driving." }
+                    ],
+                    starters: [
+                        "Are you looking for a sedan with bold styling and power?",
+                        "How important is interior space and comfort to you?",
+                        "Do you prefer American muscle in your daily driver?"
+                    ]
+                },
+                {
+                    name: "2019 Toyota Tacoma TRD Sport",
+                    snapshot: { stock: "P301", miles: "47,426", color: "Magnetic Gray Metallic", vin: "5TFCZ5ANXKX167163" },
+                    valueProp: "A rugged mid-size truck with sporty styling, reliable performance, and excellent resale value, ideal for adventure-seekers who need a capable daily driver.",
+                    customerProfile: "Active individuals or families who want a truck for work and play. They value reliability, off-road capability, and strong resale.",
+                    sellingPoints: [
+                        { point: "TRD Sport Suspension – Sport-tuned for better on-road handling.", benefit: "Improved ride and control for daily driving." },
+                        { point: "Powerful V6 Engine – 3.5L with 278 hp.", benefit: "Strong performance for towing and hauling." },
+                        { point: "Legendary Reliability – Toyota's reputation for durability.", benefit: "Long-lasting with high resale value." },
+                        { point: "Tech Features – 8-inch touchscreen, Apple CarPlay.", benefit: "Modern connectivity for entertainment." },
+                        { point: "Safety Sense – Pre-collision system, lane departure alert.", benefit: "Advanced safety for peace of mind." }
+                    ],
+                    starters: [
+                        "What kind of activities do you use a truck for?",
+                        "How important is reliability and resale in a truck?",
+                        "Are you looking for a sporty truck for daily use?"
+                    ]
+                },
+                {
+                    name: "2019 Hyundai Santa Fe SEL",
+                    snapshot: { stock: "657A", miles: "67,382", color: "Symphony Silver", vin: "5NMS3CAD0KH008069" },
+                    valueProp: "A midsize SUV that offers excellent value with a spacious interior, advanced safety, and modern tech, providing a comfortable and reliable ride for families.",
+                    customerProfile: "Families seeking a practical and affordable SUV with premium features. They prioritize safety, space, and efficiency.",
+                    sellingPoints: [
+                        { point: "Spacious Cabin – Room for 5 with ample cargo space.", benefit: "Comfortable for family trips and daily use." },
+                        { point: "Hyundai SmartSense – Comprehensive safety suite.", benefit: "Proactive protection for peace of mind." },
+                        { point: "Efficient Engine – 2.4L with good MPG.", benefit: "Saves money on fuel for daily driving." },
+                        { point: "Tech Features – 7-inch touchscreen with Apple CarPlay.", benefit: "Easy connectivity and navigation." },
+                        { point: "Strong Warranty – Industry-leading coverage.", benefit: "Long-term reliability and low costs." }
+                    ],
+                    starters: [
+                        "What features are important for your family SUV?",
+                        "How do you prioritize safety in a vehicle?",
+                        "Are you looking for value in a midsize SUV?"
+                    ]
+                },
+                {
+                    name: "2018 Jeep Compass Sport",
+                    snapshot: { stock: "P284", miles: "55,573", color: "Diamond Black Crystal Pearlcoat", vin: "3C4NJDAB1JT261670" },
+                    valueProp: "A compact SUV that offers Jeep capability in a stylish, affordable package, with good fuel efficiency and modern features for daily driving and light adventures.",
+                    customerProfile: "Entry-level buyers or young families who want Jeep styling and capability without high costs. They value versatility and affordability.",
+                    sellingPoints: [
+                        { point: "Jeep Styling – Iconic grille and rugged look.", benefit: "Stands out with Jeep heritage." },
+                        { point: "Efficient Engine – 2.4L with up to 32 MPG highway.", benefit: "Good fuel economy for commuting." },
+                        { point: "Versatile Interior – Fold-flat seats for cargo flexibility.", benefit: "Adaptable for passengers or gear." },
+                        { point: "Safety Features – Rearview camera, electronic stability control.", benefit: "Basic safety for peace of mind." },
+                        { point: "Affordable Price – Entry-level trim with essential features.", benefit: "Great value for budget buyers." }
+                    ],
+                    starters: [
+                        "What attracts you to the Jeep brand?",
+                        "How important is fuel efficiency in a compact SUV?",
+                        "Do you need versatility for daily use?"
+                    ]
+                },
+                {
+                    name: "2018 Dodge Journey SXT",
+                    snapshot: { stock: "p188", miles: "75,966", color: "Granite Pearlcoat", vin: "3C4PDCBB0JT172536" },
+                    valueProp: "A versatile midsize crossover that offers seating for seven, ample cargo space, and affordable pricing, making it a practical choice for families on a budget.",
+                    customerProfile: "Budget-conscious families who need a three-row vehicle for occasional use. They prioritize space and value over luxury.",
+                    sellingPoints: [
+                        { point: "Three-Row Seating – Room for 7 passengers.", benefit: "Flexible for family trips or carpooling." },
+                        { point: "Versatile Cargo – Up to 67.6 cu ft with seats folded.", benefit: "Ample space for gear and shopping." },
+                        { point: "Efficient V6 Engine – Available 3.6L with good power.", benefit: "Balance of performance and economy." },
+                        { point: "Uconnect System – Touchscreen with Bluetooth.", benefit: "Basic connectivity for entertainment." },
+                        { point: "Affordable Ownership – Low price and maintenance.", benefit: "Ideal for budget families." }
+                    ],
+                    starters: [
+                        "Do you need seating for more than 5 people?",
+                        "How important is cargo space for you?",
+                        "Are you looking for an affordable family vehicle?"
+                    ]
+                },
+                {
+                    name: "2017 Chevrolet Trax LS",
+                    snapshot: { stock: "p185", miles: "40,340", color: "Mosaic Black Metallic", vin: "3GNCJKSB6HL283871" },
+                    valueProp: "A small SUV that offers urban-friendly size, good fuel efficiency, and Chevrolet reliability, making it ideal for city driving and tight budgets.",
+                    customerProfile: "Urban commuters or first-time buyers who need a small, efficient vehicle. They value affordability and ease of use.",
+                    sellingPoints: [
+                        { point: "Compact Design – Easy to park in city spaces.", benefit: "Maneuverable in traffic and tight spots." },
+                        { point: "Efficient Engine – 1.4L turbo with up to 33 MPG highway.", benefit: "Saves money on fuel for daily drives." },
+                        { point: "Versatile Cargo – 48.4 cu ft with seats folded.", benefit: "Surprising space for a small SUV." },
+                        { point: "Tech Features – 7-inch touchscreen with Apple CarPlay.", benefit: "Modern connectivity on a budget." },
+                        { point: "Safety – 10 airbags and rearview camera.", benefit: "Good protection in a small package." }
+                    ],
+                    starters: [
+                        "Are you looking for a small SUV for city driving?",
+                        "How important is fuel efficiency to you?",
+                        "Do you need a budget-friendly vehicle with modern features?"
+                    ]
+                },
+                {
+                    name: "2024 Jeep Grand Cherokee 4xe Overland",
+                    snapshot: { stock: "169A", miles: "11,519", color: "Diamond Black Crystal Pearlcoat", vin: "1C4RJYD67RC130256" },
+                    valueProp: "A luxury plug-in hybrid SUV that combines Jeep's off-road capability with electric efficiency and premium features, offering a versatile and eco-friendly driving experience.",
+                    customerProfile: "Adventure-seekers who want luxury and sustainability. They value off-road capability, efficiency, and high-end features for daily use and trips.",
+                    sellingPoints: [
+                        { point: "Plug-In Hybrid – 25 miles electric range, 56 MPGe.", benefit: "Gas-free short trips and efficient long drives." },
+                        { point: "Off-Road Capability – Quadra-Lift air suspension, Selec-Terrain.", benefit: "Tackle trails with confidence." },
+                        { point: "Luxury Interior – Nappa leather, heated/ventilated seats.", benefit: "Premium comfort for all passengers." },
+                        { point: "Tech Features – Uconnect 5 with 10.1-inch screen.", benefit: "Advanced connectivity and navigation." },
+                        { point: "Safety – Full suite of driver assists.", benefit: "Enhanced protection on and off road." }
+                    ],
+                    starters: [
+                        "Are you interested in a hybrid with off-road capability?",
+                        "How important is efficiency in a luxury SUV?",
+                        "What adventures do you plan with your vehicle?"
+                    ]
+                },
+                {
+                    name: "2024 Toyota Tacoma Hybrid TRD Sport Hybrid",
+                    snapshot: { stock: "p170", miles: "4,555", color: "Wind Chill Pearl", vin: "3TYLC5LN6RT012421" },
+                    valueProp: "A mid-size truck that combines hybrid efficiency with TRD sport performance, offering power, capability, and fuel savings in a rugged package.",
+                    customerProfile: "Truck enthusiasts who want efficiency without sacrificing performance. They value capability, technology, and sustainability.",
+                    sellingPoints: [
+                        { point: "Hybrid Powertrain – 326 hp combined, up to 24 MPG.", benefit: "Powerful performance with better fuel economy." },
+                        { point: "TRD Sport Suspension – Tuned for on-road handling.", benefit: "Sporty ride with truck capability." },
+                        { point: "Advanced Tech – 14-inch touchscreen, wireless charging.", benefit: "Modern features for connectivity." },
+                        { point: "Off-Road Ready – Multi-terrain select, crawl control.", benefit: "Versatile for adventures." },
+                        { point: "Toyota Reliability – Proven durability and warranty.", benefit: "Long-term peace of mind." }
+                    ],
+                    starters: [
+                        "Are you interested in a hybrid truck?",
+                        "How important is performance in a truck?",
+                        "What do you use your truck for?"
+                    ]
+                },
+                {
+                    name: "2025 Hyundai Santa Fe SEL",
+                    snapshot: { stock: "168", miles: "5,560", color: "Ultimate Red", vin: "5NMP2DGLXSH116437" },
+                    valueProp: "A midsize SUV with bold styling, spacious interior, and advanced tech, offering excellent value and comfort for families.",
+                    customerProfile: "Families seeking a stylish and practical SUV with modern features and safety. They value space, technology, and reliability.",
+                    sellingPoints: [
+                        { point: "Bold Design – Unique styling with H-shaped lights.", benefit: "Stands out with a modern, adventurous look." },
+                        { point: "Spacious Cabin – Three rows available, ample cargo.", benefit: "Roomy for family and gear." },
+                        { point: "Tech Features – 12.3-inch touchscreen, wireless charging.", benefit: "Advanced connectivity for convenience." },
+                        { point: "Safety Suite – Hyundai SmartSense with multiple assists.", benefit: "Proactive safety for peace of mind." },
+                        { point: "Efficient Engine – 2.5L with good MPG.", benefit: "Balanced performance and fuel savings." }
+                    ],
+                    starters: [
+                        "What do you think of the Santa Fe's bold design?",
+                        "How much space do you need for your family?",
+                        "Are advanced tech and safety important to you?"
+                    ]
+                },
+                {
+                    name: "2025 Hyundai Venue SEL",
+                    snapshot: { stock: "138", miles: "5,331", color: "Shimmering Silver", vin: "KMHRC8A35SU349930" },
+                    valueProp: "A compact SUV that offers affordability, efficiency, and modern features in a stylish package, ideal for urban driving and budget-conscious buyers.",
+                    customerProfile: "Young drivers or city dwellers who want an efficient and feature-packed small SUV. They value value, style, and convenience.",
+                    sellingPoints: [
+                        { point: "Compact Size – Easy to park and maneuver.", benefit: "Perfect for city life and tight spaces." },
+                        { point: "Efficient Engine – Up to 33 MPG combined.", benefit: "Saves money on fuel for daily drives." },
+                        { point: "Tech Features – 8-inch touchscreen with wireless CarPlay.", benefit: "Modern connectivity on a budget." },
+                        { point: "Safety – Forward collision avoidance, lane keeping.", benefit: "Advanced safety for confidence." },
+                        { point: "Affordable – Good value with warranty.", benefit: "Low ownership costs." }
+                    ],
+                    starters: [
+                        "Are you looking for a small SUV for city driving?",
+                        "How important is efficiency and tech to you?",
+                        "What budget are you working with?"
+                    ]
+                },
+                {
+                    name: "2025 Hyundai Santa Fe SEL",
+                    snapshot: { stock: "123", miles: "9,052", color: "Phantom Black", vin: "5NMP24GL9SH105445" },
+                    valueProp: "A stylish midsize SUV with spacious interior, advanced safety, and efficient performance, offering great value for families.",
+                    customerProfile: "Families who want a reliable and feature-rich SUV. They prioritize comfort, safety, and style.",
+                    sellingPoints: [
+                        { point: "Spacious Interior – Roomy cabin and cargo space.", benefit: "Comfortable for family trips." },
+                        { point: "Advanced Safety – Comprehensive suite of features.", benefit: "Peace of mind for all drives." },
+                        { point: "Efficient Engine – Good MPG for class.", benefit: "Saves on fuel costs." },
+                        { point: "Tech – Large touchscreen with connectivity.", benefit: "Modern entertainment and navigation." },
+                        { point: "Warranty – Industry-leading coverage.", benefit: "Long-term reliability." }
+                    ],
+                    starters: [
+                        "What features do you need in a family SUV?",
+                        "How important is safety to you?",
+                        "Are you looking for style and efficiency?"
+                    ]
+                },
+                {
+                    name: "2025 Hyundai Santa Fe XRT",
+                    snapshot: { stock: "136", miles: "5,337", color: "Atlantis Blue", vin: "5NMP3DGL0SH105153" },
+                    valueProp: "An adventure-ready midsize SUV with rugged styling, off-road capabilities, and family-friendly features, offering versatility for urban and outdoor lifestyles.",
+                    customerProfile: "Active families who enjoy outdoor activities and need a capable SUV. They value ruggedness, space, and modern tech.",
+                    sellingPoints: [
+                        { point: "Off-Road Features – All-terrain tires, higher ground clearance.", benefit: "Ready for trails and rough roads." },
+                        { point: "Spacious Interior – Three rows for family.", benefit: "Room for passengers and gear." },
+                        { point: "Powerful Engine – 2.5L turbo with 281 hp.", benefit: "Strong performance for towing and driving." },
+                        { point: "Tech & Safety – Large screen, advanced assists.", benefit: "Modern features for convenience and protection." },
+                        { point: "Rugged Styling – Unique XRT design.", benefit: "Bold look for adventure enthusiasts." }
+                    ],
+                    starters: [
+                        "Do you enjoy off-road adventures?",
+                        "How much space do you need for family and gear?",
+                        "What off-road features are important to you?"
+                    ]
+                },
+                {
+                    name: "2025 Hyundai Palisade Limited",
+                    snapshot: { stock: "58", miles: "7,506", color: "Typhoon Silver", vin: "KM8R5DGE0SU821477" },
+                    valueProp: "A premium three-row SUV that offers luxury features, spacious interior, and advanced technology, providing a first-class experience for large families.",
+                    customerProfile: "Large families or those who entertain, seeking a luxurious and spacious SUV. They value comfort, tech, and reliability.",
+                    sellingPoints: [
+                        { point: "Luxury Interior – Nappa leather, heated/ventilated seats.", benefit: "First-class comfort for all rows." },
+                        { point: "Spacious Seating – Room for 8 with ample cargo.", benefit: "Ideal for large families or groups." },
+                        { point: "Advanced Tech – Dual 12.3-inch screens, navigation.", benefit: "High-tech for entertainment and convenience." },
+                        { point: "Safety Features – Comprehensive suite including surround view.", benefit: "Top safety for peace of mind." },
+                        { point: "Powerful V6 – 291 hp for smooth performance.", benefit: "Confident driving with towing capability." }
+                    ],
+                    starters: [
+                        "Do you need a three-row SUV for your family?",
+                        "How important are luxury features to you?",
+                        "What tech do you want in your vehicle?"
+                    ]
+                },
+                {
+                    name: "2025 Hyundai Santa Fe Hybrid Calligraphy",
+                    snapshot: { stock: "30", miles: "6,455", color: "Serenity White", vin: "5NMP5DG12SH021375" },
+                    valueProp: "A luxury hybrid midsize SUV that combines efficiency, premium features, and bold styling, offering a sophisticated and eco-friendly driving experience.",
+                    customerProfile: "Eco-conscious luxury buyers who want a hybrid with high-end amenities and space. They value sustainability, comfort, and technology.",
+                    sellingPoints: [
+                        { point: "Hybrid Efficiency – Up to 36 MPG combined.", benefit: "Fuel savings with hybrid power." },
+                        { point: "Premium Interior – Nappa leather, ambient lighting.", benefit: "Luxurious and comfortable cabin." },
+                        { point: "Advanced Tech – 12.3-inch dual screens, head-up display.", benefit: "Cutting-edge features for convenience." },
+                        { point: "Safety Suite – Comprehensive driver assists.", benefit: "Enhanced safety for family." },
+                        { point: "Bold Design – Unique styling with hybrid badging.", benefit: "Stands out with modern look." }
+                    ],
+                    starters: [
+                        "Are you interested in a luxury hybrid SUV?",
+                        "How important is fuel efficiency in a premium vehicle?",
+                        "What luxury features are you looking for?"
+                    ]
+                },
+                {
+                    name: "2025 Hyundai Tucson SEL Convenience",
+                    snapshot: { stock: "26", miles: "10,779", color: "Ecotronic Gray", vin: "5NMJCCDE0SH467764" },
+                    valueProp: "A compact SUV that offers a perfect blend of style, technology, and efficiency, with convenience features for daily use and family adventures.",
+                    customerProfile: "Individuals or small families seeking a reliable and feature-rich compact SUV. They value comfort, tech, and value.",
+                    sellingPoints: [
+                        { point: "Efficient Powertrain – Up to 38 MPG hybrid option.", benefit: "Saves on fuel for daily drives." },
+                        { point: "Modern Interior – Spacious with premium materials.", benefit: "Comfortable and upscale feel." },
+                        { point: "Tech Features – 10.25-inch touchscreen, wireless charging.", benefit: "Advanced connectivity." },
+                        { point: "Safety – Hyundai SmartSense suite.", benefit: "Proactive protection." },
+                        { point: "Convenience Package – Power liftgate, sunroof.", benefit: "Added ease for daily use." }
+                    ],
+                    starters: [
+                        "What features do you want in a compact SUV?",
+                        "How important is efficiency to you?",
+                        "Are you looking for convenience in your vehicle?"
+                    ]
+                },
+                {
+                    name: "2024 Hyundai Sonata Hybrid SEL",
+                    snapshot: { stock: "94", miles: "5,553", color: "Aero Silver", vin: "KMHL34JJ6RA100223" },
+                    valueProp: "A midsize hybrid sedan that offers excellent fuel efficiency, modern styling, and advanced tech, providing a comfortable and eco-friendly driving experience.",
+                    customerProfile: "Commuters or families who want efficiency and comfort in a sedan. They value fuel savings, technology, and reliability.",
+                    sellingPoints: [
+                        { point: "Hybrid Efficiency – Up to 50 MPG combined.", benefit: "Significant fuel savings for daily driving." },
+                        { point: "Modern Design – Sleek exterior and interior.", benefit: "Stylish look that stands out." },
+                        { point: "Tech Features – 12.3-inch touchscreen, digital key.", benefit: "Advanced connectivity and convenience." },
+                        { point: "Safety – Comprehensive suite with highway drive assist.", benefit: "Enhanced protection and driver aids." },
+                        { point: "Comfortable Cabin – Spacious with premium materials.", benefit: "Relaxing ride for passengers." }
+                    ],
+                    starters: [
+                        "Are you interested in a hybrid sedan for fuel savings?",
+                        "How important is technology in your vehicle?",
+                        "What do you look for in a comfortable daily driver?"
+                    ]
                 }
             ];
 
@@ -1145,4 +1675,3 @@
         });
     </script>
 </body>
-</html>
